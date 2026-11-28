@@ -33,4 +33,4 @@ links:              # links with an empty url are hidden (unless `soon: true`); 
     soon: true      # greyed-out "Coming Soon!" button; add the url and delete this line when the code is public
 ---
 
-**TL;DR** World-action models (WAMs) generalize well, but generating videos during inference makes them slow. We show that existing methods for speeding up WAMs sacrifice this generalization. Instead, 𝒊WAM provides future-specific information to the action policy in a single forward pass through the video model, without generating video—preserving generalization while reducing latency 6-fold.
+**TL;DR** World-action models (WAMs) generalize well, but generating videos during inference makes them slow. We show that existing methods for speeding up WAMs sacrifice the very generalization that made them appealing in the first place. Instead, 𝒊WAM provides future-specific information to the action policy in a single forward pass through the video model, without generating video—preserving generalization while reducing latency 6-fold.
