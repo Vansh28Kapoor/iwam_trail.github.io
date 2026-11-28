@@ -361,7 +361,7 @@
   function setup(card) {
     var spec = readSpec(card), canvas = card.querySelector("canvas");
     if (!spec || !canvas) return;
-    var chart = null, current = 0;
+    var chart = null, current = 0, viewTransition = null;
     // Debugging: ?chartview=1 opens every chart on its second view.
     var want = parseInt((/[?&]chartview=(\d+)/.exec(window.location.search) || [])[1], 10);
     if (want > 0 && want < spec.views.length) current = want;
@@ -379,7 +379,17 @@
       buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-view") === i)); });
     }
     buttons.forEach(function (b) {
-      b.addEventListener("click", function () { var i = +b.getAttribute("data-view"); if (i !== current || !chart) draw(i); });
+      b.addEventListener("click", function () {
+        var i = +b.getAttribute("data-view");
+        if (i === current && chart) return;
+        // Switch scatter views as a whole: fixed annotations and moving points must appear together.
+        var scatter = spec.type === "scatter";
+        draw(i, scatter);
+        if (scatter && !reduceMotion && typeof canvas.animate === "function") {
+          if (viewTransition) viewTransition.cancel();
+          viewTransition = canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+        }
+      });
     });
     // Printing: a chart that was never scrolled into view is drawn first (no animation, so it prints complete).
     window.addEventListener("beforeprint", function () { if (!chart) draw(current, true); });

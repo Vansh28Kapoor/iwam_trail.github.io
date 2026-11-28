@@ -33,4 +33,4 @@ links:              # links with an empty url are hidden (unless `soon: true`); 
     soon: true      # greyed-out "Coming Soon!" button; add the url and delete this line when the code is public
 ---
 
-**TL;DR** 𝒊WAM preserves the generalization benefits of explicit future conditioning while bypassing the need to generate the future itself, achieving comparable success rates with over 6× lower per-chunk latency.
+**TL;DR** World-action models (WAMs) generalize well to unseen environments, but generating future videos makes inference slow. FastWAM avoids video generation, yet loses much of this generalization in our evaluations. 𝒊WAM preserves it by giving the action policy information about a specific future in a single video-model pass, without generating video—achieving comparable success with over 6× lower latency than a video-generating WAM.

@@ -6,10 +6,10 @@ order: 1
 
 # ---- The paper's takeaways (right of the plot). One claim and one supporting sentence each. ----
 takeaways:
-  - title: "Observation-only features limit generalization."
-    text: "With the same pretrained video backbone, an inverse dynamics model (IDM) generalizes to unseen environments using predicted futures, while FastWAM struggles with current observation-only features."
-  - title: "Future-specific conditioning does not require explicit future generation."
-    text: "𝒊WAM conditions actions on features that encode a particular future, retaining IDM-like generalization with a single video-model pass."
+  - title: "Imagining the future helps WAMs generalize."
+    text: "With the same pretrained video model, predicting a future before acting (IDM) succeeds far more often in unseen environments than acting from the current observation alone (FastWAM)."
+  - title: "𝒊WAM keeps the benefit without generating video."
+    text: "One video-model pass gives the action policy information about a specific future. 𝒊WAM approaches IDM’s success in unseen environments at over 6× lower latency."
 
 # ---- Success vs. latency (scatter, log-scale latency in ms). ----
 # Latencies were read off the paper's success-vs-latency plot (they reproduce its ≈6× annotation);
