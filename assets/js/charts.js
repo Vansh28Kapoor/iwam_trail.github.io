@@ -121,7 +121,7 @@
         var meta = chart.getDatasetMeta(i);
         if (meta.hidden || !meta.data.length) return;
         var pt = meta.data[0], d = ds.data[0];
-        pos[ds.key] = { x: pt.x, y: pt.y };
+        pos[ds.key] = { x: pt.x, y: pt.y, targetY: chart.scales.y.getPixelForValue(d.y) };
         // Label placement: `pos` from the data (above | below | left | right), else above (below near the top
         // edge), or right of the point when a centred label would run into the vertical arrow (narrow charts).
         var place = ds.labelPos;
@@ -154,7 +154,10 @@
         ctx.strokeStyle = ar.color || INK; ctx.fillStyle = ar.color || INK; ctx.lineWidth = 1.8;
         ctx.font = "700 " + (small ? "12.5px " : "13.5px ") + FONT;
         if (ar.kind === "horizontal") {
-          var y = chart.scales.y.getPixelForValue(ar.y);
+          // Follow the source point's animated rise so the arrow and text share its timing and easing.
+          var baseY = chart.scales.y.getBasePixel(), distance = a.targetY - baseY;
+          var progress = distance === 0 ? 1 : Math.max(0, Math.min(1, (a.y - baseY) / distance));
+          var y = baseY + (chart.scales.y.getPixelForValue(ar.y) - baseY) * progress;
           arrow(ctx, a.x - 12, y, b.x + 14, y);
           ctx.textAlign = "center"; ctx.textBaseline = "bottom";
           ctx.fillText(ar.text, (a.x + b.x) / 2, y - 5);
@@ -361,7 +364,7 @@
   function setup(card) {
     var spec = readSpec(card), canvas = card.querySelector("canvas");
     if (!spec || !canvas) return;
-    var chart = null, current = 0, viewTransition = null;
+    var chart = null, current = 0;
     // Debugging: ?chartview=1 opens every chart on its second view.
     var want = parseInt((/[?&]chartview=(\d+)/.exec(window.location.search) || [])[1], 10);
     if (want > 0 && want < spec.views.length) current = want;
@@ -382,13 +385,7 @@
       b.addEventListener("click", function () {
         var i = +b.getAttribute("data-view");
         if (i === current && chart) return;
-        // Switch scatter views as a whole: fixed annotations and moving points must appear together.
-        var scatter = spec.type === "scatter";
-        draw(i, scatter);
-        if (scatter && !reduceMotion && typeof canvas.animate === "function") {
-          if (viewTransition) viewTransition.cancel();
-          viewTransition = canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
-        }
+        draw(i);
       });
     });
     // Printing: a chart that was never scrolled into view is drawn first (no animation, so it prints complete).
