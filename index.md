@@ -33,4 +33,4 @@ links:              # links with an empty url are hidden (unless `soon: true`); 
     soon: true      # greyed-out "Coming Soon!" button; add the url and delete this line when the code is public
 ---
 
-**TL;DR** World-action models (WAMs) generalize well to unseen environments, but generating future videos makes inference slow. FastWAM avoids video generation, yet loses much of this generalization in our evaluations. 𝒊WAM preserves it by giving the action policy information about a specific future in a single video-model pass, without generating video—achieving comparable success with over 6× lower latency than a video-generating WAM.
+**TL;DR** World-action models (WAMs) generalize well, but generating videos during inference makes them slow. We show that existing methods for speeding up WAMs sacrifice this generalization. Instead, 𝒊WAM provides future-specific information to the action policy in a single forward pass through the video model, without generating video—preserving generalization while reducing latency 6-fold.
