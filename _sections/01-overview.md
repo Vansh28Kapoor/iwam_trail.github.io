@@ -16,7 +16,7 @@ takeaways:
 # replace them with the measured values if you have them (IDM-flow map: 3.9× faster than IDM in the paper's plot). `pos` places a label: above | below | left | right.
 latency_chart:
   type: scatter
-  title: "Success in unseen environments vs. latency"
+  title: "Success in unseen environments vs. latency (DROID)"
   x_label: "Latency per action chunk (log scale)"
   y_label: "Success rate"
   x_min: 30
