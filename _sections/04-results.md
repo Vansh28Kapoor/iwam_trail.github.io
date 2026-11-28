@@ -5,7 +5,7 @@ anchor: results
 order: 4
 
 # ---- Success rates (bar chart). One list per method, in the order of `groups`. ----
-# A method that has no list in a view (π0.5 on the real robot) is left out of that view.
+# A method that has no list in a view (π₀.₅ on the real robot) is left out of that view.
 success_chart:
   title: "Success rate in unseen environments"
   y_label: "Success rate (%)"
@@ -13,7 +13,7 @@ success_chart:
     - key: FastWAM
       color: "#EE8866"
     - key: pi05
-      label: "π0.5"
+      label: "π₀.₅"
       color: "#BBBBBB"
     - key: IDM
       color: "#77AADD"
