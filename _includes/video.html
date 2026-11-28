@@ -1,0 +1,29 @@
+{%- comment -%}
+Muted video that plays once while on screen and holds its final frame (no browser controls; main.js adds a small pause button).
+  {% include video.html src="/assets/videos/x.mp4" poster="/assets/videos/x_poster.webp" ratio="16 / 9" caption="Markdown caption." %}
+Optional: autoplay=false (click to play, with browser controls), badge="1×", class="...", label="Accessible name",
+columns=<list of {text, status}> — labels shown above the video, one per panel (status: ok | bad),
+scroll=true — a wide multi-panel strip: on phones it scrolls sideways at a readable size instead of shrinking.
+{%- endcomment -%}
+<figure class="video {{ include.class }}">
+{%- if include.scroll %}
+<div class="video-scroll">
+{%- endif %}
+{%- if include.columns %}
+<div class="video-columns" style="grid-template-columns: repeat({{ include.columns.size }}, minmax(0, 1fr))">
+{%- for c in include.columns %}<span{% if c.status %} class="col-{{ c.status }}"{% endif %}>{{ c.text }}</span>{% endfor %}
+</div>
+{%- endif %}
+<div class="video-frame"{% if include.ratio %} style="aspect-ratio: {{ include.ratio }}"{% endif %}>
+<video {% if include.autoplay == false %}controls {% else %}data-autoplay {% endif %}muted playsinline preload="none"{% if include.poster %} poster="{{ include.poster | relative_url }}"{% endif %}{% if include.label %} aria-label="{{ include.label | escape }}"{% endif %}>
+<source src="{{ include.src | relative_url }}" type="video/mp4">
+</video>
+{%- if include.badge %}<span class="video-badge">{{ include.badge }}</span>{% endif %}
+</div>
+{%- if include.scroll %}
+</div>
+{%- endif %}
+{%- if include.caption %}
+<figcaption>{{ include.caption | markdownify | remove: '<p>' | remove: '</p>' | strip }}</figcaption>
+{%- endif %}
+</figure>

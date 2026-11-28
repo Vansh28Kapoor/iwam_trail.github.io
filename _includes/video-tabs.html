@@ -1,0 +1,29 @@
+{%- comment -%}
+Tabbed set of videos, one per tab. Define the list in the section's front matter, e.g.
+  roundtrip_videos:
+    - label: "Tongs → holder"            # tab name
+      src: /assets/videos/roundtrip_tongs.mp4
+      poster: /assets/videos/roundtrip_tongs_poster.webp
+      ratio: "1500 / 574"
+      columns:                           # optional labels above the video, one per panel
+        - text: "Demonstration"
+        - text: "Generated from its noise"
+          status: ok
+      caption: "Markdown caption."
+      # scroll: false                    # these are multi-panel strips that scroll sideways on phones;
+                                         # set false for a single-view clip
+then:  {% include video-tabs.html id="roundtrip" items=page.roundtrip_videos %}
+{%- endcomment -%}
+<div class="tabs" data-tabs id="{{ include.id }}">
+<div class="tab-list" role="tablist" aria-label="{{ include.label | default: 'Videos' }}">
+{%- for it in include.items %}
+<button type="button" role="tab" id="{{ include.id }}-tab-{{ forloop.index }}" aria-controls="{{ include.id }}-panel-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">{{ it.label }}</button>
+{%- endfor %}
+</div>
+{%- for it in include.items %}
+<div class="tab-panel" role="tabpanel" id="{{ include.id }}-panel-{{ forloop.index }}" aria-labelledby="{{ include.id }}-tab-{{ forloop.index }}"{% unless forloop.first %} hidden{% endunless %}>
+{%- assign scroll = true %}{% if it.scroll == false %}{% assign scroll = false %}{% endif %}
+{% include video.html src=it.src poster=it.poster ratio=it.ratio caption=it.caption label=it.label badge=it.badge columns=it.columns scroll=scroll %}
+</div>
+{%- endfor %}
+</div>

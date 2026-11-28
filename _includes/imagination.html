@@ -1,0 +1,28 @@
+{%- comment -%}
+Tabbed rollout/future comparison. Videos contain exterior and wrist views in columns,
+with the executed rollout above the decoded future. Playback and tab handling use main.js.
+{%- endcomment -%}
+<div class="imagine-viewer" data-tabs>
+<div class="tab-list" role="tablist" aria-label="Choose an imagination example">
+{%- for it in include.items %}
+<button type="button" role="tab" id="imagine-tab-{{ forloop.index }}" aria-controls="imagine-panel-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">{{ it.task }}</button>
+{%- endfor %}
+</div>
+{%- for it in include.items %}
+<div class="imagine-panel" role="tabpanel" id="imagine-panel-{{ forloop.index }}" aria-labelledby="imagine-tab-{{ forloop.index }}"{% unless forloop.first %} hidden{% endunless %}>
+<figure class="imagine" style="--imagine-video-width: {{ it.width }}px">
+<div class="imagine-cameras" aria-hidden="true"><span>Exterior camera</span><span>Wrist camera</span></div>
+<div class="imagine-comparison">
+<div class="imagine-row-labels" aria-hidden="true"><span>{{ it.tags[0] }}</span><span>{{ it.tags[1] }}</span></div>
+<div class="video-frame">
+<video data-autoplay muted playsinline preload="none" width="{{ it.width }}" height="{{ it.height }}" style="aspect-ratio: {{ it.width }} / {{ it.height }}" poster="{{ it.poster | relative_url }}" aria-label="{{ it.task | escape }}. Top row: {{ it.tags[0] | escape }}. Bottom row: {{ it.tags[1] | escape }}. Left: exterior camera. Right: wrist camera.">
+<source src="{{ it.src | relative_url }}" type="video/mp4">
+</video>
+<span class="imagine-tag is-top" aria-hidden="true">{{ it.tags[0] }}</span>
+<span class="imagine-tag is-bottom" aria-hidden="true">{{ it.tags[1] }}</span>
+</div>
+</div>
+</figure>
+</div>
+{%- endfor %}
+</div>

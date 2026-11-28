@@ -1,0 +1,31 @@
+{%- comment -%}
+Row of video cards (BPP style, same cards as compare-rows.html). Define the list in the section's front matter:
+  my_cards:
+    - src: /assets/videos/x.mp4
+      poster: /assets/videos/x_poster.webp
+      title: "Blocks → Bowl"
+      status: failure          # success | failure (colors the border, caption bar and badge); optional
+      status_label: "FastWAM"  # text in the badge; optional
+      caption: "One short line."
+      rate: 2                  # play the clip at 2× (the file is recorded at 1×); optional
+      badge: "2×"              # playback-speed tag on the video (keep it in step with `rate`); optional
+then:  {% include video-cards.html items=page.my_cards %}
+{%- endcomment -%}
+<div class="video-cards">
+{%- for c in include.items %}
+<figure class="video-card{% if c.status %} is-{{ c.status }}{% endif %}">
+<div class="video-frame">
+<video data-autoplay{% if c.rate %} data-rate="{{ c.rate }}"{% endif %} muted playsinline preload="none"{% if c.poster %} poster="{{ c.poster | relative_url }}"{% endif %} aria-label="{{ c.title | escape }}{% if c.caption %}: {{ c.caption | strip_html | escape }}{% endif %}">
+<source src="{{ c.src | relative_url }}" type="video/mp4">
+</video>
+{%- if c.badge %}<span class="video-badge">{{ c.badge }}</span>{% endif %}
+</div>
+<figcaption>
+<span class="card-title">{{ c.title }}{% if c.status %} <span class="status status-{{ c.status }}">{{ c.status_label | default: c.status }}</span>{% endif %}</span>
+{%- if c.caption %}
+<span class="card-caption">{{ c.caption | markdownify | remove: '<p>' | remove: '</p>' | strip }}</span>
+{%- endif %}
+</figcaption>
+</figure>
+{%- endfor %}
+</div>

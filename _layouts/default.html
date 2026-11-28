@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+{% include hero.html %}
+
+{%- assign sections = site.sections | where_exp: "section", "section.embedded != true" | sort: "order" %}
+{% include topnav.html %}
+
+<main id="main">
+{%- for s in sections %}
+{%- assign band = forloop.index0 | modulo: 2 %}
+<section class="section{% if band == 1 %} section-alt{% endif %} section-{{ s.anchor }}" id="{{ s.anchor }}"{% if s.title == "" %} aria-label="{{ s.nav }}"{% endif %}>
+  <div class="container">
+    {%- if s.title != "" %}
+    <h2 class="section-title">{{ s.title }}</h2>
+    {%- endif %}
+    <div class="section-body">
+{{ s.content }}
+    </div>
+  </div>
+</section>
+{%- endfor %}
+</main>
+
+<footer class="footer">
+  <p><span class="brand">{{ page.brand }}</span> · {{ page.affiliations | join: " · " }}</p>
+  <p>Website source on <a href="https://github.com/{{ site.repository }}">GitHub</a></p>
+</footer>
+
+<!-- Chart.js 4.4.1 (the package's own minified file; the hash pins it). If it cannot load, charts.js shows tables. -->
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
+{%- assign v = site.time | date: '%s' %}
+<script defer src="{{ '/assets/js/main.js' | relative_url }}?v={{ v }}"></script>
+<script defer src="{{ '/assets/js/charts.js' | relative_url }}?v={{ v }}"></script>
+<script defer src="{{ '/assets/js/flow-anim.js' | relative_url }}?v={{ v }}"></script>
+</body>
+</html>

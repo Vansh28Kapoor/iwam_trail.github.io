@@ -1,0 +1,42 @@
+<header class="hero" id="top">
+  <h1 class="hero-title">
+    <span class="brand">{{ page.brand }}</span>
+    <span class="hero-subtitle">{{ page.subtitle }}</span>
+  </h1>
+
+  <p class="hero-authors">
+    {%- for a in page.authors %}
+    <span class="author">{% if a.url and a.url != "" %}<a href="{{ a.url }}">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}{% if a.affil %}<sup>{{ a.affil }}</sup>{% endif %}</span>
+    {%- endfor %}
+  </p>
+  <p class="hero-affiliations">{{ page.affiliations | join: " · " }}</p>
+
+  <nav class="hero-links" aria-label="Paper links">
+    {%- for l in page.links %}
+    {%- if l.url and l.url != "" %}
+    <a class="hero-link{% if l.primary %} hero-link-primary{% endif %}" href="{% if l.url contains '://' or l.url contains '#' %}{{ l.url }}{% else %}{{ l.url | relative_url }}{% endif %}">{% include icon.html name=l.icon %}<span>{{ l.name }}</span></a>
+    {%- elsif l.soon %}
+    <span class="hero-link is-soon" title="{{ l.name }}: coming soon">{% include icon.html name=l.icon %}<span>{{ l.name }}</span><small>Coming Soon!</small></span>
+    {%- endif %}
+    {%- endfor %}
+  </nav>
+
+  {%- if page.hero_videos %}
+  <div class="hero-videos">
+    {%- for v in page.hero_videos %}
+    <figure class="hero-video">
+      <div class="video-frame">
+        <video data-autoplay muted playsinline preload="none" poster="{{ v.poster | relative_url }}" aria-label="{{ v.label }}: {{ v.instruction }}">
+          <source src="{{ v.src | relative_url }}" type="video/mp4">
+        </video>
+        <span class="video-badge">1×</span>
+      </div>
+      <figcaption><strong>{{ v.label }}</strong> <span>“{{ v.instruction }}”</span></figcaption>
+    </figure>
+    {%- endfor %}
+  </div>
+  <div class="hero-dots" role="group" aria-label="Choose a video"></div>
+  {%- endif %}
+
+  <div class="hero-tagline">{{ content }}</div>
+</header>

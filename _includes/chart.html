@@ -1,0 +1,29 @@
+{%- comment -%}
+Interactive chart (Chart.js, BPP style). All numbers live in the section's front matter, e.g.
+`success_chart:` in _sections/05-results.md (see that file for the format: bar charts use `methods` +
+`views[].groups/series`, scatter charts use `views[].points`).
+  {% include chart.html id="success" data=page.success_chart %}
+{%- endcomment -%}
+<figure class="chart-card" id="chart-{{ include.id }}" data-chart>
+{%- if include.data.title %}
+<div class="chart-title">{{ include.data.title }}</div>
+{%- endif %}
+{%- if include.data.views.size > 1 %}
+<div class="chart-views" role="group" aria-label="Choose data">
+{%- for v in include.data.views %}
+<button type="button" data-view="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ v.name }}</button>
+{%- endfor %}
+</div>
+{%- endif %}
+<div class="chart-canvas"><canvas role="img" aria-label="{{ include.data.title | escape }}"></canvas></div>
+<script type="application/json" class="chart-data">{{ include.data | jsonify }}</script>
+{%- if include.data.note %}
+<figcaption class="chart-note">{{ include.data.note | markdownify | remove: '<p>' | remove: '</p>' | strip }}</figcaption>
+{%- endif %}
+{%- if include.data.details %}
+<details class="chart-note chart-details">
+<summary>Evaluation details</summary>
+<p>{{ include.data.details | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
+</details>
+{%- endif %}
+</figure>

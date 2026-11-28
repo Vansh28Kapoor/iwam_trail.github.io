@@ -1,0 +1,59 @@
+{%- comment -%}
+Side-by-side comparison rows (BPP style): for each task, a heading with a blue bar, then one row of equal-width
+video cards (green border and caption = success, red = failure). Cards stack on phones.
+Tasks are grouped by setting; with two or more settings, buttons above the rows ("Real robot | Simulation") show one
+setting at a time, the first one by default (the hidden settings' videos neither load nor play). Without JavaScript
+every setting is shown, one after the other.
+Define the list in the section's front matter (see _sections/06-videos.md):
+  comparison_rate: 2                     # every clip plays at this speed (the files are recorded at 1×); optional
+  comparisons:
+    - setting: Real robot                # button label
+      tasks:
+        - task: "Blocks → Bowl"          # heading
+          instruction: "put all the blocks in the bowl."
+          videos:                        # cards, left to right (any number; they share the row)
+            - method: FastWAM
+              status: failure            # success | failure: card colour and badge
+              src: /assets/videos/fail_blocks.mp4
+              poster: /assets/videos/fail_blocks_poster.webp
+              description: "What happens, in one line."   # read out by screen readers; not shown
+    - setting: Simulation
+      tasks: ...
+then:  {% include compare-rows.html id="compare" settings=page.comparisons rate=page.comparison_rate %}
+{%- endcomment -%}
+{%- assign id = include.id | default: "compare" %}
+<div class="compare" data-switch>
+{%- if include.settings.size > 1 %}
+<div class="view-switch" role="group" aria-label="Choose setting">
+{%- for s in include.settings %}
+<button type="button" aria-controls="{{ id }}-{{ forloop.index }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ s.setting }}</button>
+{%- endfor %}
+</div>
+{%- endif %}
+{%- for s in include.settings %}
+<div class="compare-set" id="{{ id }}-{{ forloop.index }}" role="group" aria-label="{{ s.setting | escape }}"{% unless forloop.first %} hidden{% endunless %}>
+{%- if include.settings.size > 1 %}
+<p class="compare-set-name" aria-hidden="true">{{ s.setting }}</p>
+{%- endif %}
+{%- for it in s.tasks %}
+<div class="compare-task">
+<h3 class="compare-title"><span>{{ it.task }}</span>{% if it.instruction %} <span class="compare-instruction">“{{ it.instruction }}”</span>{% endif %}</h3>
+<div class="compare-row">
+{%- for v in it.videos %}
+{%- assign status = v.status | default: "failure" %}
+<figure class="video-card is-{{ status }}">
+<div class="video-frame">
+<video data-autoplay{% if include.rate %} data-rate="{{ include.rate }}"{% endif %} muted playsinline preload="none" poster="{{ v.poster | relative_url }}" aria-label="{{ v.method | escape }}, {{ it.task | escape }}: {{ v.description | escape }}">
+<source src="{{ v.src | relative_url }}" type="video/mp4">
+</video>
+{%- if include.rate %}<span class="video-badge">{{ include.rate }}×</span>{% endif %}
+</div>
+<figcaption><span class="card-title">{{ v.method }} <span class="status status-{{ status }}">{% if status == "success" %}Success{% else %}Fail{% endif %}</span></span></figcaption>
+</figure>
+{%- endfor %}
+</div>
+</div>
+{%- endfor %}
+</div>
+{%- endfor %}
+</div>

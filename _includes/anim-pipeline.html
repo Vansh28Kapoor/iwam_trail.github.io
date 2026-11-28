@@ -1,0 +1,35 @@
+{%- comment -%}
+Widget B: "Where the policy's features come from" (3 tabs: 𝒊WAM, FastWAM, IDM). Each tab plays two panels,
+Training and Inference, together: side by side, stacked on phones.
+Edit the accessible descriptions here (data-aria = what both panels show) and the tab names.
+Descriptions are hidden visually because the surrounding method text already explains the pipeline. The short labels inside the picture, its geometry and motion live in
+assets/js/flow-anim.js (PIPE_TXT, PANEL); styles in assets/css/anim.css. Keep this file free of blank lines:
+it is one HTML block inside Markdown.
+{%- endcomment -%}
+<figure class="anim" id="anim-pipeline" data-anim="pipeline" aria-label="Training and inference comparison">
+<div class="anim-stage">
+<svg class="anim-svg" viewBox="0 0 880 444" role="img" aria-label="𝒊WAM. Training: the frozen video model maps the demonstrated future back to its own noise. It then runs from that noise toward the future, and the features of that run go to the action network, whose predicted actions are compared with the demonstrated actions. Inference: from random noise, the video model takes a single pass toward the future and its features go to the action network. The future is never generated.">
+<defs>
+<image data-img="obs" href="{{ '/assets/img/anim/obs.webp' | relative_url }}" width="640" height="360"/>
+<image data-img="fut3" href="{{ '/assets/img/anim/fut3.webp' | relative_url }}" width="640" height="360"/>
+<image data-img="alt1" href="{{ '/assets/img/anim/alt1.webp' | relative_url }}" width="640" height="360"/>
+<image data-img="noise_prior" href="{{ '/assets/img/anim/noise_prior.webp' | relative_url }}" width="320" height="180"/>
+<image data-img="noise_fut3" href="{{ '/assets/img/anim/noise_fut3.webp' | relative_url }}" width="320" height="180"/>
+</defs>
+</svg>
+<noscript><p class="anim-noscript">Enable JavaScript to compare 𝒊WAM, FastWAM, and IDM. 𝒊WAM extracts future-specific features in one pass; FastWAM uses observation features alone; IDM generates a future before extracting features.</p></noscript>
+</div>
+<div class="anim-descriptions" hidden>
+<p class="anim-cap is-active" data-aria="𝒊WAM. Training: the frozen video model maps the demonstrated future back to its own noise. It then runs from that noise toward the future, and the features of that run go to the action network, whose predicted actions are compared with the demonstrated actions. Inference: from random noise, the video model takes a single pass toward the future and its features go to the action network. The future is never generated.">𝒊WAM uses demonstration-aligned noise during training and sampled noise at inference. Both provide future-specific features to the action policy.</p>
+<p class="anim-cap" data-aria="FastWAM conditions its action policy on the current frame and instruction during training and inference. Its video model also learns future prediction during training, but future features are not supplied to the action policy.">FastWAM conditions actions on current-observation features alone, although its video model is trained to predict futures.</p>
+<p class="anim-cap" data-aria="IDM. Training: the video model reads the demonstrated future together with the current frame and instruction; the action network learns from those features, and its predicted actions are compared with the demonstrated actions. Inference: starting from random noise, the video model runs eight passes that turn the noise into a generated future, then a ninth pass reads it; the action network turns those features into actions.">IDM uses demonstrated futures during training. At inference, it generates a future in 8&nbsp;passes and extracts features in a ninth.</p>
+</div>
+<div class="anim-controls" role="group" aria-label="Animation controls">
+<div class="anim-methods" role="group" aria-label="Choose a method">
+<button type="button" class="anim-pill" data-tone="iwam" aria-pressed="true"><span class="anim-pill-dot" aria-hidden="true"></span><span class="anim-pill-t">𝒊WAM</span><span class="anim-pill-bar" aria-hidden="true"></span></button>
+<button type="button" class="anim-pill" data-tone="fastwam" aria-pressed="false"><span class="anim-pill-dot" aria-hidden="true"></span><span class="anim-pill-t">FastWAM</span><span class="anim-pill-bar" aria-hidden="true"></span></button>
+<button type="button" class="anim-pill" data-tone="idm" aria-pressed="false"><span class="anim-pill-dot" aria-hidden="true"></span><span class="anim-pill-t">IDM</span><span class="anim-pill-bar" aria-hidden="true"></span></button>
+</div>
+<button type="button" class="anim-play is-playing" aria-label="Pause animation"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
+</div>
+</figure>

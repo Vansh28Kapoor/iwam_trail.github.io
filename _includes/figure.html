@@ -1,0 +1,11 @@
+{%- comment -%}
+Image with an optional Markdown caption. Click opens the full-size image.
+  {% include figure.html src="/assets/img/x.webp" alt="Describe the image" caption="**Bold** lead. Plain-words caption." %}
+Optional: width="70%" (max width of the image), class="...", id="fig-x".
+{%- endcomment -%}
+<figure class="figure {{ include.class }}"{% if include.id %} id="{{ include.id }}"{% endif %}>
+<a class="figure-media" href="{{ include.src | relative_url }}" data-lightbox><img src="{{ include.src | relative_url }}" alt="{{ include.alt | escape }}" loading="lazy" decoding="async"{% if include.width %} style="max-width: {{ include.width }}"{% endif %}></a>
+{%- if include.caption %}
+<figcaption>{{ include.caption | markdownify | remove: '<p>' | remove: '</p>' | strip }}</figcaption>
+{%- endif %}
+</figure>

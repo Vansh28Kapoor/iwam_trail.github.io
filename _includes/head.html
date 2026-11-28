@@ -1,0 +1,31 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title | default: site.title }}</title>
+{%- assign desc = page.description | default: site.description | strip_newlines | strip %}
+{%- assign card_alt = "𝒊WAM: Efficient Action Prediction from World Models without Explicit Future Prediction. Three real-robot clips: blocks into a bowl, a pen out of a cup, folding a towel." %}
+<meta name="description" content="{{ desc | escape }}">
+<meta name="author" content="{{ page.authors | map: 'name' | join: ', ' }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="𝒊WAM">
+<meta property="og:title" content="{{ page.title | default: site.title | escape }}">
+<meta property="og:description" content="{{ desc | escape }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+<meta property="og:image" content="{{ '/assets/img/og_image.jpg' | absolute_url }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ card_alt | escape }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page.title | default: site.title | escape }}">
+<meta name="twitter:description" content="{{ desc | escape }}">
+<meta name="twitter:image" content="{{ '/assets/img/og_image.jpg' | absolute_url }}">
+<meta name="twitter:image:alt" content="{{ card_alt | escape }}">
+
+<link rel="icon" type="image/svg+xml" href="{{ '/assets/img/favicon.svg' | relative_url }}">
+<link rel="preload" href="{{ '/assets/fonts/inter-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+{%- comment %} ?v=<build time>: browsers fetch fresh CSS/JS after every rebuild or deploy (no stale CSS with new JS). {% endcomment %}
+{%- assign v = site.time | date: '%s' %}
+<link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v={{ v }}">
+<link rel="stylesheet" href="{{ '/assets/css/anim.css' | relative_url }}?v={{ v }}">
+<script>document.documentElement.classList.add("js");</script>

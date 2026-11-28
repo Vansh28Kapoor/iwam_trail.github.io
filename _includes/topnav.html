@@ -1,0 +1,10 @@
+<nav class="topnav" aria-label="Sections">
+  <div class="topnav-inner">
+    <a class="topnav-brand" href="#top">{{ page.brand }}</a>
+    <ol class="topnav-links">
+      {%- for s in sections %}
+      <li><a href="#{{ s.anchor }}" data-target="{{ s.anchor }}">{{ s.nav | default: s.title }}</a></li>
+      {%- endfor %}
+    </ol>
+  </div>
+</nav>

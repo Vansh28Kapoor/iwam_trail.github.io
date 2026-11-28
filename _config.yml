@@ -1,0 +1,47 @@
+# Site configuration for the 𝒊WAM project page.
+# Served by GitHub Pages (Jekyll 3.10) at https://vansh28kapoor.github.io/iwam_trail.github.io/
+#
+# Page text lives in Markdown:
+#   index.md          -> title, authors, links, TL;DR
+#   _sections/*.md    -> one file per section of the page (ordered by `order:`)
+
+title: "𝒊WAM: Efficient Action Prediction from World Models without Explicit Future Prediction"
+# Search results and link previews (Slack, X, LinkedIn) show this text and assets/img/og_image.jpg.
+description: >-
+  𝒊WAM uses future-specific information to predict actions without generating future video.
+  With one video-model pass per action chunk, it approaches the success of explicit future
+  generation at about 6× lower latency.
+url: "https://vansh28kapoor.github.io"
+baseurl: "/iwam_trail.github.io"
+repository: "Vansh28Kapoor/iwam_trail.github.io"
+
+# GitHub Pages applies its "primer" theme by default; it would overwrite our CSS.
+theme: null
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  auto_ids: true
+  math_engine: mathjax   # GitHub Pages default. No math renderer is loaded: the page uses plain words, not $$...$$
+  syntax_highlighter: rouge
+
+collections:
+  sections:
+    output: false
+
+defaults:
+  - scope:
+      path: ""
+      type: sections
+    values:
+      layout: null
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - scripts
+  - .jekyll-cache
+  - .sass-cache

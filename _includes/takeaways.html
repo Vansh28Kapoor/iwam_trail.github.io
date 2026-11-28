@@ -1,0 +1,23 @@
+{%- comment -%}
+Overview block: one chart on the left, the paper's takeaways beside it on the right (stacked on phones).
+Define both in the section's front matter (see _sections/01-overview.md):
+  takeaways:
+    - title: "One-line headline."
+      text: "One supporting sentence; **bold** sparingly."
+  latency_chart: ...            # same format as any chart (see chart.html)
+then:  {% include takeaways.html items=page.takeaways chart=page.latency_chart %}
+{%- endcomment -%}
+<div class="overview">
+<div class="overview-chart">
+{% include chart.html id="latency" data=include.chart %}
+</div>
+<div class="takeaways">
+{%- for t in include.items %}
+<article class="takeaway-card">
+<span class="takeaway-eyebrow">Takeaway {{ forloop.index }}</span>
+<h3>{{ t.title }}</h3>
+<p>{{ t.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
+</article>
+{%- endfor %}
+</div>
+</div>

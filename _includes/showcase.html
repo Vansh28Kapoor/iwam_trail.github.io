@@ -1,0 +1,83 @@
+{%- comment -%}
+Rollout showcase. Each group (a setting) has a row of numbered tabs, one per task; the open tab shows the task on the
+left and one row of video cards on the right (green border and caption = success, red = failure; baselines first,
+ours last). Clips in closed tabs neither load nor play. Without JavaScript every task is shown, one after the other.
+Define the groups in the section's front matter (see _sections/02-videos.md):
+  video_rate: 1                          # every clip plays at this speed (the files are recorded at 1×); optional
+  video_groups:
+    - name: Real-world manipulation
+      detail: "Franka Panda"             # grey text after the name; optional
+      tasks:
+        - task: "Blocks → Bowl"          # tab label and heading
+          instruction: "put all the blocks in the bowl."
+          videos:                        # cards, left to right
+            - method: FastWAM
+              status: failure            # success | failure: card colour and badge
+              src: /assets/videos/fail_blocks.mp4
+              poster: /assets/videos/fail_blocks_poster.webp
+              description: "what happens, in a few words."   # accessible video description
+then:  {% include showcase.html id="rollouts" groups=page.video_groups rate=page.video_rate note="Markdown line under the videos." %}
+{%- endcomment -%}
+{%- assign id = include.id | default: "showcase" %}
+<div class="showcase" data-tabs>
+<div class="showcase-views" role="tablist" aria-label="Choose a rollout view">
+{%- for g in include.groups %}
+<button type="button" role="tab" id="{{ id }}-view-tab-{{ forloop.index }}" aria-controls="{{ id }}-view-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">{{ g.name }}</button>
+{%- endfor %}
+{%- if include.imagination %}
+<button type="button" role="tab" id="{{ id }}-view-tab-imagination" aria-controls="imagination" aria-selected="false" tabindex="-1">{{ include.imagination.title }}</button>
+{%- endif %}
+</div>
+{%- for g in include.groups %}
+{%- assign gid = id | append: "-" | append: forloop.index %}
+<div class="showcase-view" role="tabpanel" id="{{ id }}-view-{{ forloop.index }}" aria-labelledby="{{ id }}-view-tab-{{ forloop.index }}"{% unless forloop.first %} hidden{% endunless %}>
+<div class="showcase-group" data-tabs>
+<div class="showcase-top">
+<h3 class="showcase-name">{{ g.name }}{% if g.detail %} <span>({{ g.detail }})</span>{% endif %}</h3>
+</div>
+<div class="showcase-tabs" role="tablist" aria-label="{{ g.name | escape }}: choose a task">
+{%- for t in g.tasks %}
+<button type="button" role="tab" id="{{ gid }}-tab-{{ forloop.index }}" aria-controls="{{ gid }}-panel-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
+<span class="st-num" aria-hidden="true">0{{ forloop.index }}</span>
+<span class="st-title">{{ t.task }}</span>
+<span class="st-action" aria-hidden="true"><span class="st-on">Showing</span><span class="st-off">View comparison →</span></span>
+</button>
+{%- endfor %}
+</div>
+{%- for t in g.tasks %}
+<div class="showcase-panel" role="tabpanel" id="{{ gid }}-panel-{{ forloop.index }}" aria-labelledby="{{ gid }}-tab-{{ forloop.index }}"{% unless forloop.first %} hidden{% endunless %}>
+<div class="showcase-story">
+<span class="story-num" aria-hidden="true">0{{ forloop.index }}</span>
+<h4>{{ t.task }}</h4>
+{%- if t.instruction %}
+<p class="story-instruction">“{{ t.instruction }}”</p>
+{%- endif %}
+</div>
+{%- for v in t.videos %}
+{%- assign status = v.status | default: "failure" %}
+<figure class="video-card is-{{ status }}">
+<div class="video-frame">
+<video data-autoplay{% if include.rate %} data-rate="{{ include.rate }}"{% endif %} muted playsinline preload="none" poster="{{ v.poster | relative_url }}" aria-label="{{ v.method | escape }}, {{ t.task | escape }}: {{ v.description | escape }}">
+<source src="{{ v.src | relative_url }}" type="video/mp4">
+</video>
+{%- if include.rate %}<span class="video-badge">{{ include.rate }}×</span>{% endif %}
+</div>
+<figcaption><span class="card-title">{{ v.method }} <span class="status status-{{ status }}">{% if status == "success" %}Success{% else %}Fail{% endif %}</span></span></figcaption>
+</figure>
+{%- endfor %}
+</div>
+{%- endfor %}
+</div>
+</div>
+{%- endfor %}
+{%- if include.imagination %}
+<div class="showcase-view" role="tabpanel" id="imagination" aria-labelledby="{{ id }}-view-tab-imagination" hidden>
+<h3 class="showcase-view-heading">{{ include.imagination.title }}</h3>
+<p class="imagination-intro">{{ include.imagination.intro }}</p>
+{% include imagination.html items=include.imagination.imagination_videos %}
+</div>
+{%- endif %}
+{%- if include.note %}
+<p class="showcase-note">{{ include.note | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
+{%- endif %}
+</div>

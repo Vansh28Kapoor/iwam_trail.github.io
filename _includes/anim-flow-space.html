@@ -1,0 +1,39 @@
+{%- comment -%}
+Widget A: "From noise to a future" (5 steps). Edit the words here: the title, the context chip, one
+caption per step (data-aria = what the picture shows, read by screen readers) and the step names.
+The short labels inside the picture, its geometry and motion live in assets/js/flow-anim.js (FLOW_TXT);
+styles in assets/css/anim.css. Keep this file free of blank lines: it is one HTML block inside Markdown.
+{%- endcomment -%}
+<figure class="anim" id="anim-flow" data-anim="flow" aria-labelledby="anim-flow-title">
+<div class="anim-head">
+<p class="anim-title" id="anim-flow-title">From noise to a future</p>
+<p class="anim-context"><img src="{{ '/assets/img/anim/obs.webp' | relative_url }}" alt="" width="48" height="27"><span>Same scene, same instruction: “put the black tongs in the cutlery holder”</span></p>
+</div>
+<div class="anim-stage">
+<svg class="anim-svg" viewBox="0 0 960 500" role="img" aria-label="Two random-noise samples travel to two different possible futures in eight small steps.">
+<defs>
+<image data-img="fut2" href="{{ '/assets/img/anim/fut2.webp' | relative_url }}" width="320" height="180"/>
+<image data-img="fut3" href="{{ '/assets/img/anim/fut3.webp' | relative_url }}" width="320" height="180"/>
+<image data-img="alt1" href="{{ '/assets/img/anim/alt1.webp' | relative_url }}" width="320" height="180"/>
+<image data-img="alt2" href="{{ '/assets/img/anim/alt2.webp' | relative_url }}" width="320" height="180"/>
+<image data-img="mean" href="{{ '/assets/img/anim/mean.webp' | relative_url }}" width="320" height="180"/>
+</defs>
+</svg>
+<noscript><p class="anim-noscript">This animated figure needs JavaScript; its five steps are described below.</p></noscript>
+</div>
+<div class="anim-captions" aria-live="polite">
+<p class="anim-cap is-active" data-aria="Two random-noise samples travel along curved paths to two different possible futures, in eight small hops: eight passes of the video model.">Each noise sample becomes a different future, but only after many small steps: eight passes of the video model.</p>
+<p class="anim-cap" data-aria="After a single ordinary step, both noise samples land on the same blurry average future, between the two possible futures.">Stop after one step and every noise sample lands on the same blurry average of all possible futures — it doesn’t say which future is coming.</p>
+<p class="anim-cap" data-aria="With the flow map, each noise sample jumps in one pass to a rough version of the future it would become.">𝒊WAM trains the video model as a flow map: one pass jumps from noise to a rough version of the future that noise would become — enough to tell which future it is.</p>
+<p class="anim-cap" data-aria="The demonstrated future is mapped back to its own noise, and one pass forward from that noise returns (approximately) to the same future; that forward pass is what the policy reads.">The flow map runs both ways: it also maps a demonstrated future back to the noise that produces it.</p>
+<p class="anim-cap" data-aria="From its own noise, the flow map returns the demonstrated future, which matches the demonstrated actions. From random noise it returns a different future that needs different actions.">So in training, the policy sees the same future that its demonstrated actions reach. Random noise could show it a different future, one that needs different actions.</p>
+</div>
+<div class="anim-controls" role="group" aria-label="Animation steps">
+<button type="button" class="anim-play is-playing" aria-label="Pause animation"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
+<button type="button" class="anim-pill" aria-pressed="true" aria-label="Step 1 of 5: Many steps"><span class="anim-pill-n" aria-hidden="true">1</span><span class="anim-pill-t">Many steps</span><span class="anim-pill-bar" aria-hidden="true"></span></button>
+<button type="button" class="anim-pill" aria-pressed="false" aria-label="Step 2 of 5: One step"><span class="anim-pill-n" aria-hidden="true">2</span><span class="anim-pill-t">One step</span><span class="anim-pill-bar" aria-hidden="true"></span></button>
+<button type="button" class="anim-pill" aria-pressed="false" aria-label="Step 3 of 5: Flow map"><span class="anim-pill-n" aria-hidden="true">3</span><span class="anim-pill-t">Flow map</span><span class="anim-pill-bar" aria-hidden="true"></span></button>
+<button type="button" class="anim-pill" aria-pressed="false" aria-label="Step 4 of 5: Both ways"><span class="anim-pill-n" aria-hidden="true">4</span><span class="anim-pill-t">Both ways</span><span class="anim-pill-bar" aria-hidden="true"></span></button>
+<button type="button" class="anim-pill" aria-pressed="false" aria-label="Step 5 of 5: Alignment"><span class="anim-pill-n" aria-hidden="true">5</span><span class="anim-pill-t">Alignment</span><span class="anim-pill-bar" aria-hidden="true"></span></button>
+</div>
+</figure>

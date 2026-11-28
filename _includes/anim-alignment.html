@@ -1,0 +1,29 @@
+{%- comment -%}
+Requirement 2 (future-action alignment) in the space of noise and futures: one continuous run. Edit the words here: the title and the caption
+(data-aria = what the picture shows, read by screen readers). Labels inside the picture, geometry and motion: assets/js/flow-anim.js (FLOW_TXT,
+FLOW_ALIGN). Never put a pass count on an arrow here. Keep this file free of blank lines.
+{%- endcomment -%}
+<figure class="anim" id="anim-align" data-anim="flow" aria-labelledby="anim-align-title">
+<div class="anim-head">
+<p class="anim-title" id="anim-align-title">Recovering the demonstration’s noise</p>
+</div>
+<div class="anim-stage">
+<svg class="anim-svg" viewBox="0 -136 960 636" role="img" aria-label="First, a random sample from the noise prior leads to a future other than the demonstrated one, which needs different actions. Then the demonstrated future is mapped back to its own point in the noise prior, and going forward from that point returns to the same future; that forward run is what the policy reads, and it matches the demonstrated actions.">
+{% include animation-context.html %}
+<defs>
+<image data-img="fut2" href="{{ '/assets/img/anim/fut2.webp' | relative_url }}" width="320" height="180"/>
+<image data-img="fut3" href="{{ '/assets/img/anim/fut3.webp' | relative_url }}" width="320" height="180"/>
+<image data-img="alt1" href="{{ '/assets/img/anim/alt1.webp' | relative_url }}" width="320" height="180"/>
+<image data-img="alt2" href="{{ '/assets/img/anim/alt2.webp' | relative_url }}" width="320" height="180"/>
+<image data-img="mean" href="{{ '/assets/img/anim/mean.webp' | relative_url }}" width="320" height="180"/>
+</defs>
+</svg>
+<noscript><p class="anim-noscript">This animated figure needs JavaScript; it is described below.</p></noscript>
+</div>
+<div class="anim-captions" aria-live="polite">
+<p class="anim-cap is-active" data-aria="First, a random sample from the noise prior leads to a future other than the demonstrated one, which needs different actions. Then the demonstrated future is mapped back to its own point in the noise prior, and going forward from that point returns to the same future; that forward run is what the policy reads, and it matches the demonstrated actions.">Random noise may imply different actions. Inverting the demonstrated future recovers noise that keeps the conditioning consistent with the demonstration.</p>
+</div>
+<div class="anim-controls" role="group" aria-label="Animation">
+<button type="button" class="anim-play is-playing" aria-label="Pause animation"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
+</div>
+</figure>
