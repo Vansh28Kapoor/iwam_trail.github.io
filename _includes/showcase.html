@@ -73,8 +73,7 @@ then:  {% include showcase.html id="rollouts" groups=page.video_groups rate=page
 {%- if include.imagination %}
 <div class="showcase-view" role="tabpanel" id="imagination" aria-labelledby="{{ id }}-view-tab-imagination" hidden>
 <h3 class="showcase-view-heading">{{ include.imagination.title }}</h3>
-<p class="imagination-intro">{{ include.imagination.intro }}</p>
-{% include imagination.html items=include.imagination.imagination_videos %}
+{% include imagination.html items=include.imagination.imagination_videos intro=include.imagination.intro %}
 </div>
 {%- endif %}
 {%- if include.note %}

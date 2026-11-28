@@ -3,11 +3,16 @@ Tabbed rollout/future comparison. Videos contain exterior and wrist views in col
 with the executed rollout above the decoded future. Playback and tab handling use main.js.
 {%- endcomment -%}
 <div class="imagine-viewer" data-tabs>
-<div class="tab-list" role="tablist" aria-label="Choose an imagination example">
+<div class="showcase-tabs" role="tablist" aria-label="Choose an imagination example">
 {%- for it in include.items %}
-<button type="button" role="tab" id="imagine-tab-{{ forloop.index }}" aria-controls="imagine-panel-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">{{ it.task }}</button>
+<button type="button" role="tab" id="imagine-tab-{{ forloop.index }}" aria-controls="imagine-panel-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
+<span class="st-num" aria-hidden="true">0{{ forloop.index }}</span>
+<span class="st-title">{{ it.task }}</span>
+<span class="st-action" aria-hidden="true"><span class="st-on">Showing</span><span class="st-off">View comparison →</span></span>
+</button>
 {%- endfor %}
 </div>
+<p class="imagination-intro">{{ include.intro }}</p>
 {%- for it in include.items %}
 <div class="imagine-panel" role="tabpanel" id="imagine-panel-{{ forloop.index }}" aria-labelledby="imagine-tab-{{ forloop.index }}"{% unless forloop.first %} hidden{% endunless %}>
 <figure class="imagine" style="--imagine-video-width: {{ it.width }}px">
