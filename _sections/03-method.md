@@ -35,7 +35,7 @@ roundtrip_videos:
 <div class="req-text">
 <span class="req">Requirement 1</span>
 <h3>Conditioning on a specific future</h3>
-<p>The same observation and task can lead to multiple futures, each requiring different actions. Features computed only from the current observation do not distinguish which future the policy should follow. The policy therefore needs features that identify a specific future.</p>
+<p>The same current observation, history, and task can lead to multiple futures, each requiring different actions. Features of the current observation and history alone do not distinguish which future the policy should follow. The policy therefore needs features that identify a specific future.</p>
 </div>
 {% include anim-specificity.html %}
 </div>
