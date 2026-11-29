@@ -896,7 +896,7 @@
   }
   // These two introductions show the policy's input and target before introducing noise recovery.
   // Outcomes are illustrative images, not a video-generation step in the inference path.
-  var REQUIREMENT_LAYOUTS = { wide: { vb: [560, 450] } };
+  var REQUIREMENT_LAYOUTS = { wide: { vb: [560, 378] } };
 
   function requirementBox(parent, x, y, width, title, detail, color) {
     var g = mk("g", {}, parent);
@@ -908,10 +908,10 @@
 
   function requirementFuture(w, x, y, key, title, detail) {
     var g = mk("g", {}, w.scene);
-    mk("image", { href: w.url(key), x: x, y: y, width: 216, height: 121.5 }, g);
-    var border = mk("rect", { x: x, y: y, width: 216, height: 121.5, rx: 2, fill: "none", stroke: C.border, "stroke-width": 3 }, g);
-    label(g, x + 108, y + 149, title, { a: "middle", fs: 21, weight: 700 });
-    label(g, x + 108, y + 176, detail, { a: "middle", fs: 20, fill: C.text2 });
+    mk("image", { href: w.url(key), x: x, y: y, width: 216, height: 108.5 }, g);
+    var border = mk("rect", { x: x, y: y, width: 216, height: 108.5, rx: 2, fill: "none", stroke: C.border, "stroke-width": 3 }, g);
+    label(g, x + 108, y + 136, title, { a: "middle", fs: 21, weight: 700 });
+    label(g, x + 108, y + 160, detail, { a: "middle", fs: 20, fill: C.text2 });
     return { e: g, border: border };
   }
 
@@ -921,20 +921,20 @@
     S.input = requirementBox(root, 18, 50, 248, "", "", C.c2n);
     S.policy = requirementBox(root, 354, 50, 188, "Action policy", "", C.act);
     S.inputArrow = new Track(root, "M 274 88 L 346 88", { stroke: C.text2, "stroke-width": 3 }).addHead(root, C.text2);
-    S.branchA = new Track(root, "M 448 134 L 448 164 L 132 164 L 132 214", { stroke: C.link, "stroke-width": 3 }).addHead(root, C.link);
-    S.branchB = new Track(root, "M 448 134 L 448 187 L 428 187 L 428 214", { stroke: C.link, "stroke-width": 3 }).addHead(root, C.link);
-    S.selected = new Track(root, "M 448 134 L 448 164 L 132 164 L 132 214", { stroke: C.brand, "stroke-width": 4 }).addHead(root, C.brand);
-    S.selectedB = new Track(root, "M 448 134 L 448 187 L 428 187 L 428 214", { stroke: C.brand, "stroke-width": 4 }).addHead(root, C.brand);
-    S.futureA = requirementFuture(w, 24, 222, "fut2", "Future A", "Grasp at the hinge");
-    S.futureB = requirementFuture(w, 320, 222, "alt1", "Future B", "Squeeze the arms");
-    S.conclusion = label(root, 280, 427, "", { a: "middle", fs: 19, fill: C.text2 });
+    S.branchA = new Track(root, "M 448 134 L 448 145 L 132 145 L 132 168", { stroke: C.link, "stroke-width": 3 }).addHead(root, C.link);
+    S.branchB = new Track(root, "M 448 134 L 448 155 L 428 155 L 428 168", { stroke: C.link, "stroke-width": 3 }).addHead(root, C.link);
+    S.selected = new Track(root, "M 448 134 L 448 145 L 132 145 L 132 168", { stroke: C.brand, "stroke-width": 4 }).addHead(root, C.brand);
+    S.selectedB = new Track(root, "M 448 134 L 448 155 L 428 155 L 428 168", { stroke: C.brand, "stroke-width": 4 }).addHead(root, C.brand);
+    S.futureA = requirementFuture(w, 24, 176, "fut2", "Future A", "Grasp at the hinge");
+    S.futureB = requirementFuture(w, 320, 176, "alt1", "Future B", "Squeeze the arms");
+    S.conclusion = label(root, 280, 365, "", { a: "middle", fs: 19, fill: C.text2 });
     return S;
   }
 
   function resetSpecificity(S) {
-    setLines(S.phase, "1. Same observation features for A and B");
+    setLines(S.phase, "1. Observation features do not identify a future");
     setLines(S.input.title, "Observation features");
-    setLines(S.input.detail, "Identical for A and B");
+    setLines(S.input.detail, "Current observation only");
     setLines(S.policy.detail, "Cannot distinguish");
     setLines(S.conclusion, "Same input, but different actions are needed.");
     S.input.rect.setAttribute("stroke", C.c2n);
