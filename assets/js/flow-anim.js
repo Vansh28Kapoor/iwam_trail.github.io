@@ -1030,7 +1030,33 @@
   }
 
   var FLOW_SPEC = { key: "flowspec", layoutFor: function () { return "wide"; }, layouts: REQUIREMENT_LAYOUTS, build: buildSpecificity, reset: resetSpecificity, steps: [explainSpecificity] };
-  var FLOW_ALIGN = { key: "flowalign", layoutFor: flowLayout, layouts: FLOW_LAYOUTS, build: buildFlow, reset: resetFlow, steps: [flowAlignAll] };
+  // Keep the alignment sequence and image widths, but shorten the gaps its arrows cross.
+  var ALIGN_LAYOUTS = {
+    wide: Object.assign({}, FLOW_LAYOUTS.wide, {
+      vb: [960, 460],
+      card: Object.assign({}, FLOW_LAYOUTS.wide.card, { h: 169 }),
+      fut: { A: [186, 112], B: [186, 358] },
+      jump: { A: FLOW_LAYOUTS.wide.jump.A, B: "M 818 292 Q 590 374 378 358" },
+      demoChip: { x: 14, y: 29, a: "start", fs: 15 },
+      badge: { A: [354, 29], B: [354, 275] },
+      verdict: { A: { x: 22, y: 228, a: "start" }, B: { x: 22, y: 251, a: "start" } }
+    }),
+    narrow: Object.assign({}, FLOW_LAYOUTS.narrow, {
+      vb: [400, 410],
+      cloud: { cx: 200, cy: 80, rx: 172, ry: 70, n: 160, seed: 7 },
+      s: { A: [156, 70], B: [248, 94] },
+      fut: { A: [100, 310], B: [300, 310] },
+      jump: { A: "M 156 70 Q 104 168 104 244", B: "M 248 94 Q 306 172 304 244" },
+      blue: "M 94 244 Q 300 206 162 80",
+      demoChip: { x: 20, y: 324, a: "start", fs: 13 },
+      c2n: { x: 228, y: 192, a: "start", t: "future\n→ noise" },
+      n2c: { x: 120, y: 156, a: "end", t: "noise → future" },
+      sLbl: { A: { x: 172, y: 48, a: "start" }, B: { x: 262, y: 120, a: "start" } },
+      badge: { A: [176, 274], B: [376, 274] },
+      verdict: { A: { x: 100, y: 382, a: "middle", t: "matches the\ndemonstrated actions" }, B: { x: 300, y: 382, a: "middle", t: "different future,\ndifferent actions" } }
+    })
+  };
+  var FLOW_ALIGN = { key: "flowalign", layoutFor: flowLayout, layouts: ALIGN_LAYOUTS, build: buildFlow, reset: resetFlow, steps: [flowAlignAll] };
 
   /* ==================================================================== B. pipeline */
 
