@@ -1,5 +1,5 @@
 ---
-title: "How 𝒊WAM extracts future-specific information"
+title: "How 𝒊WAM acts without generating video"
 nav: Method
 anchor: method
 order: 3
@@ -29,13 +29,13 @@ roundtrip_videos:
     badge: "0.5×"
 ---
 
-<p class="lead">𝒊WAM supplies the action policy with intermediate features from a bidirectional flow map that learns a direct mapping between noise and future video. These features must satisfy two requirements:</p>
+<p class="lead">Generating a future gives the policy a concrete outcome to act toward. 𝒊WAM retains that guidance using the video model’s internal features instead of a generated video. For this shortcut to work, the features must identify a particular future and, during training, match the demonstrated actions.</p>
 
 <div class="req-row">
 <div class="req-text">
 <span class="req">Requirement 1</span>
-<h3>Future specificity</h3>
-<p>The video model must provide the action policy with features of a specific future. Observation or history features alone can be consistent with multiple futures.</p>
+<h3>Tell the policy which future to follow</h3>
+<p>From the same scene, the robot could grasp the tongs at the hinge or squeeze their arms. These futures require different actions. The features supplied to the policy must distinguish one future from the others. This is what we mean by <em>future-specific information</em>.</p>
 </div>
 {% include anim-specificity.html %}
 </div>
@@ -43,13 +43,19 @@ roundtrip_videos:
 <div class="req-row">
 <div class="req-text">
 <span class="req">Requirement 2</span>
-<h3>Future–action alignment</h3>
-<p>During training, the features provided to the action policy must represent the future produced by the demonstrated actions. 𝒊WAM aligns them by recovering that future’s corresponding noise.</p>
+<h3>Match that future to the training actions</h3>
+<p>A demonstration pairs a future with the actions that produced it. Training the policy on features of a different future gives it a conflicting target. Its input features and target actions must refer to the same future.</p>
 </div>
 {% include anim-alignment.html %}
 </div>
 
-{% include video-tabs.html id="roundtrip" label="Round-trip examples" items=page.roundtrip_videos %}
+### How 𝒊WAM obtains these features
+
+A video model maps noise to a possible future. 𝒊WAM learns a bidirectional flow map that also maps a demonstrated future back to its noise. During training, one forward pass at this recovered noise supplies the action policy with features of the matching future.
+
+The clips below show why this matters: recovered noise reconstructs the demonstrated future, while random noise can produce a different one.
+
+{% include video-tabs.html id="roundtrip" label="Matching the demonstrated future" items=page.roundtrip_videos %}
 
 ### Training and inference
 

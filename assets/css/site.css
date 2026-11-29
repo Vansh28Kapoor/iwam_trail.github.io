@@ -191,6 +191,7 @@ a:hover { text-decoration: underline; }
 .req-row .anim { width: 100%; max-width: 520px; justify-self: center; margin: 0; padding: 6px 10px; }
 .req-row .anim-head { display: flex; padding: 8px 4px 0; }
 .req-row .anim-captions { display: none; }
+.method-animation-note { margin: 4px 4px 8px; font-size: .8rem; line-height: 1.5; color: var(--muted); text-align: center; }
 .req-row .anim-controls { justify-content: flex-end; margin-top: 4px; }
 .req-row + .tabs { margin-top: 28px; }
 /* The round-trip clips under the requirements: a compact strip. */

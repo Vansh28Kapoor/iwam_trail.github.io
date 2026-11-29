@@ -884,108 +884,114 @@
     }
   };
 
-  // Specificity 1 · Observation only: the same scene can continue in several ways, and the features of the current
-  // observation summarize all of them at once (the blended card); nothing singles one future out.
-  function flowObs(S, tl) {
-    var G = S.G;
-    tl.set(0, function () {
-      op([S.curve.A.e, S.curve.B.e], 0); op([S.sample.A, S.sample.B], 0.3);
-      S.chipFeat.to(G.obsFeat[0], G.obsFeat[1]);
-    });
-    tl.fade([S.futA, S.futB], 0.32, 1, 200, 600);
-    tl.fade(S.mean, 0, 1, 1100, 600);
-    tl.fade(S.ringM, 0, 1, 1250, 500);
-    tl.pop(S.chipFeat, 1500, 500);
-  }
-
-  // Specificity 2 · Flow map: each noise sample singles out one future; the flow map jumps there approximately
-  // (its arrow lands slightly off the end of the exact flow path, drawn in grey).
-  function flowPick(S, tl) {
-    tl.fade([S.p.A, S.p.B], 0, 1, 0, 250);
-    ["A", "B"].forEach(function (k, i) {
-      var at = 350 + i * 1300;
-      tl.travel(S.p[k], S.approx[k], at, 1000, 0, 1);
-      tl.draw(S.approx[k], at, 1000);
-      tl.fade(k === "A" ? S.futA : S.futB, 0.32, 1, at + 870, 600);
-      tl.fade(k === "A" ? S.ringA : S.ringB, 0, 1, at + 930, 500);
-      tl.fade(S.p[k], 1, 0, at + 980, 300);
-    });
-  }
-
-  // The same picture, used twice on the page: Requirement 1 (specificity) and Requirement 2 (alignment).
   // A view of a timeline that starts at t0 and runs k times slower: lets one step play several beats in a row.
   function slowed(tl, t0, k) {
     var p = Object.create(Timeline.prototype);
     p.add = function (at, dur, fn, ease) { tl.add(t0 + at * k, dur * k, fn, ease); return p; };
     return p;
   }
-  function flowLayout(width) { return width >= 460 ? "wide" : "narrow"; }
-  var SLOW = 1.3;          // the two requirement animations play this much slower than the tabbed ones
-
-  // Requirement 1: for one observation the noise prior leads to several futures, and nothing says which one to
-  // follow. Samples travel from the prior to both futures; the question stays up.
-  function flowSpecAll(S, tl) {
-    var a = slowed(tl, 0, SLOW);
-    a.fade([S.p.A, S.p.B], 0, 1, 200, 250);
-    ["A", "B"].forEach(function (k) {
-      a.travel(S.p[k], S.curve[k], 450, 1300, 0, 1);
-      a.draw(S.trail[k], 450, 1300);
-    });
-    a.fade([S.futA, S.futB], 0.32, 1, 1600, 600);
-    a.fade([S.ringA, S.ringB], 0, 1, 1650, 500);
-    a.fade([S.p.A, S.p.B], 1, 0, 1700, 300);
-    a.pop(S.chipAsk, 2300, 500);
-  }
-
-  // Requirement 2 in one run. First the problem: a random sample from the prior leads to a future other than the
-  // demonstrated one (a mismatch). Then the fix: the demonstration maps to its own noise and back (what the policy
-  // reads, a match).
-  function flowAlignAll(S, tl) {
-    var G = S.G, a = slowed(tl, 0, SLOW);
-    tl.set(0, function () {
-      op([S.curve.A.e, S.curve.B.e, S.cloudLabel], 0);
-      op(S.futA, 1); op(S.futB, 0.32); op(S.sample.A, 0.3);
-      S.pBad.to(G.s.B[0], G.s.B[1]);
-      var q = S.blue.pt(0); S.pBlue.to(q[0], q[1]);
-    });
-    a.fade([S.demoChip, S.ringDemo], 0, 1, 100, 400);
-    a.fade(S.lblRand, 0, 1, 500, 350);
-    a.fade(S.pBad, 0, 1, 800, 200);
-    a.travel(S.pBad, S.jump.B, 900, 950);
-    a.draw(S.badTrail, 900, 950);
-    a.fade(S.pBad, 1, 0, 1800, 250);
-    a.fade(S.futB, 0.32, 1, 1750, 500);
-    a.fade(S.ringBad, 0, 1, 1750, 400);
-    a.pop(S.badgeBad, 1800, 450);
-    a.fade(S.verdictB, 0, 1, 1900, 450);
-
-    var t1 = 2350 * SLOW + 1500, b = slowed(tl, t1, SLOW);
-    b.fade(S.sample.A, 0.3, 1, 0, 300);
-    b.fade(S.pBlue, 0, 1, 0, 200);
-    b.travel(S.pBlue, S.blue, 100, 1100);
-    b.draw(S.blue, 100, 1100);
-    b.fade(S.lblC2N, 0, 1, 400, 500);
-    b.fade(S.pBlue, 1, 0, 1150, 250);
-    b.fade(S.halo, 0, 1, 1100, 400);
-    b.fade(S.lblOwn, 0, 1, 1150, 400);
-    tl.set(t1 + 1450 * SLOW, function () { S.p.A.to(G.s.A[0], G.s.A[1]); });
-    b.fade(S.p.A, 0, 1, 1500, 200);
-    b.travel(S.p.A, S.jump.A, 1600, 1100);
-    b.draw(S.jump.A, 1600, 1100);
-    b.fade(S.lblN2C, 0, 1, 1900, 500);
-    b.fade(S.p.A, 1, 0, 2650, 250);
-    b.fade(S.glow, 0, 0.2, 2650, 500);
-    b.fade(S.ringOk, 0, 1, 2900, 400);
-    b.pop(S.badgeOk, 2950, 450);
-    b.fade(S.verdictA, 0, 1, 3050, 450);
-  }
-
   // Test hook: ?flowstep=N opens both on step N (1-based), when they have one.
   function flowStart(def) {
     return function () { var n = parseInt(QUERY.get("flowstep"), 10); return n >= 1 && n <= def.steps.length ? n - 1 : 0; };
   }
-  var FLOW_SPEC = { key: "flowspec", layoutFor: flowLayout, layouts: FLOW_LAYOUTS, build: buildFlow, reset: resetFlow, steps: [flowSpecAll] };
-  var FLOW_ALIGN = { key: "flowalign", layoutFor: flowLayout, layouts: FLOW_LAYOUTS, build: buildFlow, reset: resetFlow, steps: [flowAlignAll] };
+  // These two introductions show the policy's input and target before introducing noise recovery.
+  // Outcomes are illustrative images, not a video-generation step in the inference path.
+  var REQUIREMENT_LAYOUTS = { wide: { vb: [560, 430] } };
+
+  function requirementBox(parent, x, y, width, title, detail, color) {
+    var g = mk("g", {}, parent);
+    var rect = mk("rect", { x: x, y: y, width: width, height: 76, rx: 10, fill: "#f8f9fa", stroke: color || C.border, "stroke-width": 2 }, g);
+    var heading = label(g, x + width / 2, y + 29, title, { a: "middle", fs: 21, weight: 700 });
+    var sub = label(g, x + width / 2, y + 57, detail, { a: "middle", fs: 19, fill: C.text2 });
+    return { e: g, rect: rect, title: heading, detail: sub };
+  }
+
+  function requirementFuture(w, x, y, key, title, detail) {
+    var g = mk("g", {}, w.scene);
+    mk("image", { href: w.url(key), x: x, y: y, width: 216, height: 121.5 }, g);
+    var border = mk("rect", { x: x, y: y, width: 216, height: 121.5, rx: 2, fill: "none", stroke: C.border, "stroke-width": 3 }, g);
+    label(g, x + 108, y + 149, title, { a: "middle", fs: 21, weight: 700 });
+    label(g, x + 108, y + 176, detail, { a: "middle", fs: 20, fill: C.text2 });
+    return { e: g, border: border };
+  }
+
+  function buildSpecificity(w) {
+    var root = w.scene, S = {};
+    S.phase = label(root, 280, 27, "", { a: "middle", fs: 22, fill: C.brand, weight: 700 });
+    S.input = requirementBox(root, 18, 50, 248, "", "", C.c2n);
+    S.policy = requirementBox(root, 354, 50, 188, "Action policy", "", C.act);
+    S.inputArrow = new Track(root, "M 274 88 L 346 88", { stroke: C.text2, "stroke-width": 3 }).addHead(root, C.text2);
+    S.branchA = new Track(root, "M 448 134 L 448 164 L 132 164 L 132 214", { stroke: C.link, "stroke-width": 3 }).addHead(root, C.link);
+    S.branchB = new Track(root, "M 448 134 L 448 187 L 428 187 L 428 214", { stroke: C.link, "stroke-width": 3 }).addHead(root, C.link);
+    S.selected = new Track(root, "M 448 134 L 448 164 L 132 164 L 132 214", { stroke: C.brand, "stroke-width": 4 }).addHead(root, C.brand);
+    S.futureA = requirementFuture(w, 24, 222, "fut2", "Future A", "Grasp at the hinge");
+    S.futureB = requirementFuture(w, 320, 222, "alt1", "Future B", "Squeeze the arms");
+    return S;
+  }
+
+  function resetSpecificity(S) {
+    setLines(S.phase, "1. Current observation alone");
+    setLines(S.input.title, "Current-scene features");
+    setLines(S.input.detail, "No particular future");
+    setLines(S.policy.detail, "A or B?");
+    S.input.rect.setAttribute("stroke", C.c2n);
+    S.futureA.border.setAttribute("stroke", C.border);
+    [S.inputArrow, S.branchA, S.branchB, S.selected].forEach(function (t) { t.draw(0); op(t.e, 1); });
+    op(S.futureA, 0.25); op(S.futureB, 0.25);
+  }
+
+  function explainSpecificity(S, tl) {
+    tl.draw(S.inputArrow, 250, 650);
+    tl.draw(S.branchA, 1000, 900); tl.draw(S.branchB, 1000, 900);
+    tl.fade(S.futureA, 0.25, 1, 1500, 450); tl.fade(S.futureB, 0.25, 1, 1500, 450);
+    // Hold the ambiguity long enough to read both outcomes, then show what iWAM adds.
+    tl.set(5000, function () {
+      setLines(S.phase, "2. Supply features for future A");
+      setLines(S.input.title, "Features for future A");
+      setLines(S.input.detail, "+ current-scene features");
+      S.input.rect.setAttribute("stroke", C.brand);
+      setLines(S.policy.detail, "Actions for A");
+    });
+    tl.draw(S.selected, 5300, 1100);
+    tl.fade([S.branchB.e, S.branchB.head, S.futureB], 1, 0.25, 5300, 900);
+    tl.set(6400, function () { S.futureA.border.setAttribute("stroke", C.brand); });
+    tl.set(7600, function () {});
+  }
+
+  function buildAlignment(w) {
+    var root = w.scene, S = { rows: [] };
+    S.futureA = requirementFuture(w, 24, 14, "fut2", "Future A", "Demonstration");
+    S.futureB = requirementFuture(w, 320, 14, "alt1", "Future B", "Another possible future");
+    S.futureA.border.setAttribute("stroke", C.brand);
+    mk("rect", { x: 18, y: 207, width: 524, height: 44, rx: 8, fill: "#fbeef3" }, root);
+    label(root, 280, 236, "Training target: demonstrated actions A", { a: "middle", fs: 22, fill: C.brand, weight: 700 });
+    ["B", "A"].forEach(function (future, i) {
+      var y = 269 + 86 * i, g = mk("g", {}, root), color = i ? C.okInk : C.bad;
+      requirementBox(g, 18, y, 196, "Policy input", "Features for " + future, color);
+      var path = new Track(g, "M 222 " + (y + 38) + " L 258 " + (y + 38), { stroke: color, "stroke-width": 3 }).addHead(g, color);
+      requirementBox(g, 266, y, 156, "Action policy", "Learns actions A", C.act);
+      var verdict = label(g, 488, y + 29, i ? "Aligned\nA = A" : "Mismatch\nB ≠ A", { a: "middle", fs: 21, fill: color, weight: 700 });
+      S.rows.push({ e: g, path: path, verdict: verdict });
+    });
+    return S;
+  }
+
+  function resetAlignment(S) {
+    S.rows.forEach(function (r) { op(r.e, 0); r.path.draw(0); op(r.verdict, 0); });
+  }
+
+  function explainAlignment(S, tl) {
+    S.rows.forEach(function (r, i) {
+      var at = 600 + 3000 * i;
+      tl.fade(r.e, 0, 1, at, 450);
+      tl.draw(r.path, at + 450, 650);
+      tl.fade(r.verdict, 0, 1, at + 1100, 450);
+    });
+    tl.set(6400, function () {});
+  }
+
+  var FLOW_SPEC = { key: "flowspec", layoutFor: function () { return "wide"; }, layouts: REQUIREMENT_LAYOUTS, build: buildSpecificity, reset: resetSpecificity, steps: [explainSpecificity] };
+  var FLOW_ALIGN = { key: "flowalign", layoutFor: function () { return "wide"; }, layouts: { wide: { vb: [560, 443] } }, build: buildAlignment, reset: resetAlignment, steps: [explainAlignment] };
 
   /* ==================================================================== B. pipeline */
 

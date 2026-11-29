@@ -1,27 +1,20 @@
-{%- comment -%}
-Requirement 1 (future specificity) in the space of noise and futures: one continuous run. Edit the words here: the title and the caption
-(data-aria = what the picture shows, read by screen readers). Labels inside
-the picture, geometry and motion: assets/js/flow-anim.js (FLOW_TXT, FLOW_SPEC). Keep this file free of blank lines.
-{%- endcomment -%}
-<figure class="anim" id="anim-spec" data-anim="flow" aria-labelledby="anim-spec-title">
+<figure class="anim method-explainer" id="anim-spec" data-anim="flow" aria-labelledby="anim-spec-title">
 <div class="anim-head">
-<p class="anim-title" id="anim-spec-title">Same observation and task, different possible futures</p>
+<p class="anim-title" id="anim-spec-title">Which future should the policy follow?</p>
 </div>
 <div class="anim-stage">
-<svg class="anim-svg" viewBox="0 -136 960 636" role="img" aria-label="For one scene and instruction, two samples from the noise prior travel to two different futures, and a question appears between them: Which future should the policy follow?">
+<svg class="anim-svg" viewBox="0 -136 560 566" role="img" aria-label="The same scene admits two futures: grasping the tongs at the hinge (A) or squeezing their arms (B). Observation-only features do not identify either future. Adding features for A gives the action policy a particular future to follow. The images illustrate outcomes; no video is generated during control.">
 {% include animation-context.html %}
 <defs>
 <image data-img="fut2" href="{{ '/assets/img/anim/fut2.webp' | relative_url }}" width="320" height="180"/>
-<image data-img="fut3" href="{{ '/assets/img/anim/fut3.webp' | relative_url }}" width="320" height="180"/>
 <image data-img="alt1" href="{{ '/assets/img/anim/alt1.webp' | relative_url }}" width="320" height="180"/>
-<image data-img="alt2" href="{{ '/assets/img/anim/alt2.webp' | relative_url }}" width="320" height="180"/>
-<image data-img="mean" href="{{ '/assets/img/anim/mean.webp' | relative_url }}" width="320" height="180"/>
 </defs>
 </svg>
-<noscript><p class="anim-noscript">This animated figure needs JavaScript; it is described below.</p></noscript>
+<noscript><p class="anim-noscript">The same scene admits two futures: grasping the tongs at the hinge (A) or squeezing their arms (B). Observation-only features do not identify either future. Adding features for A gives the action policy a particular future to follow. The images illustrate outcomes; no video is generated during control.</p></noscript>
 </div>
+<figcaption class="method-animation-note">Illustrated outcomes, not videos generated during control.</figcaption>
 <div class="anim-captions" aria-live="polite">
-<p class="anim-cap is-active" data-aria="For one scene and instruction, two samples from the noise prior travel to two different futures, and a question appears between them: Which future should the policy follow?">The same scene and instruction can lead to different futures, depending on the sampled noise.</p>
+<p class="anim-cap is-active" data-aria="The same scene admits two futures: grasping the tongs at the hinge (A) or squeezing their arms (B). Observation-only features do not identify either future. Adding features for A gives the action policy a particular future to follow. The images illustrate outcomes; no video is generated during control.">The same scene admits two futures: grasping the tongs at the hinge (A) or squeezing their arms (B). Observation-only features do not identify either future. Adding features for A gives the action policy a particular future to follow. The images illustrate outcomes; no video is generated during control.</p>
 </div>
 <div class="anim-controls" role="group" aria-label="Animation">
 <button type="button" class="anim-play is-playing" aria-label="Pause animation"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
