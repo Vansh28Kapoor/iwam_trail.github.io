@@ -953,45 +953,59 @@
       setLines(S.policy.detail, "Actions for A");
     });
     tl.draw(S.selected, 5300, 1100);
-    tl.fade([S.branchB.e, S.branchB.head, S.futureB], 1, 0.25, 5300, 900);
+    tl.fade([S.branchB.e, S.branchB.head], 1, 0.25, 5300, 900);
     tl.set(6400, function () { S.futureA.border.setAttribute("stroke", C.brand); });
     tl.set(7600, function () {});
   }
 
-  function buildAlignment(w) {
-    var root = w.scene, S = { rows: [] };
-    S.futureA = requirementFuture(w, 24, 14, "fut2", "Future A", "Demonstration");
-    S.futureB = requirementFuture(w, 320, 14, "alt1", "Future B", "Another possible future");
-    S.futureA.border.setAttribute("stroke", C.brand);
-    mk("rect", { x: 18, y: 207, width: 524, height: 44, rx: 8, fill: "#fbeef3" }, root);
-    label(root, 280, 236, "Training target: demonstrated actions A", { a: "middle", fs: 22, fill: C.brand, weight: 700 });
-    ["B", "A"].forEach(function (future, i) {
-      var y = 269 + 86 * i, g = mk("g", {}, root), color = i ? C.okInk : C.bad;
-      requirementBox(g, 18, y, 196, "Policy input", "Features for " + future, color);
-      var path = new Track(g, "M 222 " + (y + 38) + " L 258 " + (y + 38), { stroke: color, "stroke-width": 3 }).addHead(g, color);
-      requirementBox(g, 266, y, 156, "Action policy", "Learns actions A", C.act);
-      var verdict = label(g, 488, y + 29, i ? "Aligned\nA = A" : "Mismatch\nB ≠ A", { a: "middle", fs: 21, fill: color, weight: 700 });
-      S.rows.push({ e: g, path: path, verdict: verdict });
-    });
-    return S;
-  }
+  function flowLayout(width) { return width >= 460 ? "wide" : "narrow"; }
+  var SLOW = 1.3;
 
-  function resetAlignment(S) {
-    S.rows.forEach(function (r) { op(r.e, 0); r.path.draw(0); op(r.verdict, 0); });
-  }
-
-  function explainAlignment(S, tl) {
-    S.rows.forEach(function (r, i) {
-      var at = 600 + 3000 * i;
-      tl.fade(r.e, 0, 1, at, 450);
-      tl.draw(r.path, at + 450, 650);
-      tl.fade(r.verdict, 0, 1, at + 1100, 450);
+  // Requirement 2 in one run. First the problem: a random sample from the prior leads to a future other than the
+  // demonstrated one (a mismatch). Then the fix: the demonstration maps to its own noise and back (what the policy
+  // reads, a match).
+  function flowAlignAll(S, tl) {
+    var G = S.G, a = slowed(tl, 0, SLOW);
+    tl.set(0, function () {
+      op([S.curve.A.e, S.curve.B.e, S.cloudLabel], 0);
+      op(S.futA, 1); op(S.futB, 0.32); op(S.sample.A, 0.3);
+      S.pBad.to(G.s.B[0], G.s.B[1]);
+      var q = S.blue.pt(0); S.pBlue.to(q[0], q[1]);
     });
-    tl.set(6400, function () {});
+    a.fade([S.demoChip, S.ringDemo], 0, 1, 100, 400);
+    a.fade(S.lblRand, 0, 1, 500, 350);
+    a.fade(S.pBad, 0, 1, 800, 200);
+    a.travel(S.pBad, S.jump.B, 900, 950);
+    a.draw(S.badTrail, 900, 950);
+    a.fade(S.pBad, 1, 0, 1800, 250);
+    a.fade(S.futB, 0.32, 1, 1750, 500);
+    a.fade(S.ringBad, 0, 1, 1750, 400);
+    a.pop(S.badgeBad, 1800, 450);
+    a.fade(S.verdictB, 0, 1, 1900, 450);
+
+    var t1 = 2350 * SLOW + 1500, b = slowed(tl, t1, SLOW);
+    b.fade(S.sample.A, 0.3, 1, 0, 300);
+    b.fade(S.pBlue, 0, 1, 0, 200);
+    b.travel(S.pBlue, S.blue, 100, 1100);
+    b.draw(S.blue, 100, 1100);
+    b.fade(S.lblC2N, 0, 1, 400, 500);
+    b.fade(S.pBlue, 1, 0, 1150, 250);
+    b.fade(S.halo, 0, 1, 1100, 400);
+    b.fade(S.lblOwn, 0, 1, 1150, 400);
+    tl.set(t1 + 1450 * SLOW, function () { S.p.A.to(G.s.A[0], G.s.A[1]); });
+    b.fade(S.p.A, 0, 1, 1500, 200);
+    b.travel(S.p.A, S.jump.A, 1600, 1100);
+    b.draw(S.jump.A, 1600, 1100);
+    b.fade(S.lblN2C, 0, 1, 1900, 500);
+    b.fade(S.p.A, 1, 0, 2650, 250);
+    b.fade(S.glow, 0, 0.2, 2650, 500);
+    b.fade(S.ringOk, 0, 1, 2900, 400);
+    b.pop(S.badgeOk, 2950, 450);
+    b.fade(S.verdictA, 0, 1, 3050, 450);
   }
 
   var FLOW_SPEC = { key: "flowspec", layoutFor: function () { return "wide"; }, layouts: REQUIREMENT_LAYOUTS, build: buildSpecificity, reset: resetSpecificity, steps: [explainSpecificity] };
-  var FLOW_ALIGN = { key: "flowalign", layoutFor: function () { return "wide"; }, layouts: { wide: { vb: [560, 443] } }, build: buildAlignment, reset: resetAlignment, steps: [explainAlignment] };
+  var FLOW_ALIGN = { key: "flowalign", layoutFor: flowLayout, layouts: FLOW_LAYOUTS, build: buildFlow, reset: resetFlow, steps: [flowAlignAll] };
 
   /* ==================================================================== B. pipeline */
 

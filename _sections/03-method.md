@@ -34,7 +34,7 @@ roundtrip_videos:
 <div class="req-row">
 <div class="req-text">
 <span class="req">Requirement 1</span>
-<h3>Tell the policy which future to follow</h3>
+<h3>Conditioning on a specific future</h3>
 <p>From the same scene, the robot could grasp the tongs at the hinge or squeeze their arms. These futures require different actions. The features supplied to the policy must distinguish one future from the others. This is what we mean by <em>future-specific information</em>.</p>
 </div>
 {% include anim-specificity.html %}
@@ -43,7 +43,7 @@ roundtrip_videos:
 <div class="req-row">
 <div class="req-text">
 <span class="req">Requirement 2</span>
-<h3>Match that future to the training actions</h3>
+<h3>Future–action alignment</h3>
 <p>A demonstration pairs a future with the actions that produced it. Training the policy on features of a different future gives it a conflicting target. Its input features and target actions must refer to the same future.</p>
 </div>
 {% include anim-alignment.html %}
