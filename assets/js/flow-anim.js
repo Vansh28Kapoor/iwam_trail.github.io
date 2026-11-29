@@ -896,7 +896,7 @@
   }
   // These two introductions show the policy's input and target before introducing noise recovery.
   // Outcomes are illustrative images, not a video-generation step in the inference path.
-  var REQUIREMENT_LAYOUTS = { wide: { vb: [560, 430] } };
+  var REQUIREMENT_LAYOUTS = { wide: { vb: [560, 450] } };
 
   function requirementBox(parent, x, y, width, title, detail, color) {
     var g = mk("g", {}, parent);
@@ -924,19 +924,25 @@
     S.branchA = new Track(root, "M 448 134 L 448 164 L 132 164 L 132 214", { stroke: C.link, "stroke-width": 3 }).addHead(root, C.link);
     S.branchB = new Track(root, "M 448 134 L 448 187 L 428 187 L 428 214", { stroke: C.link, "stroke-width": 3 }).addHead(root, C.link);
     S.selected = new Track(root, "M 448 134 L 448 164 L 132 164 L 132 214", { stroke: C.brand, "stroke-width": 4 }).addHead(root, C.brand);
+    S.selectedB = new Track(root, "M 448 134 L 448 187 L 428 187 L 428 214", { stroke: C.brand, "stroke-width": 4 }).addHead(root, C.brand);
     S.futureA = requirementFuture(w, 24, 222, "fut2", "Future A", "Grasp at the hinge");
     S.futureB = requirementFuture(w, 320, 222, "alt1", "Future B", "Squeeze the arms");
+    S.conclusion = label(root, 280, 427, "", { a: "middle", fs: 19, fill: C.text2 });
     return S;
   }
 
   function resetSpecificity(S) {
-    setLines(S.phase, "1. Current observation alone");
-    setLines(S.input.title, "Current-scene features");
-    setLines(S.input.detail, "No particular future");
-    setLines(S.policy.detail, "A or B?");
+    setLines(S.phase, "1. Same observation features for A and B");
+    setLines(S.input.title, "Observation features");
+    setLines(S.input.detail, "Identical for A and B");
+    setLines(S.policy.detail, "Cannot distinguish");
+    setLines(S.conclusion, "Same input, but different actions are needed.");
     S.input.rect.setAttribute("stroke", C.c2n);
+    S.policy.rect.setAttribute("stroke", C.act);
     S.futureA.border.setAttribute("stroke", C.border);
-    [S.inputArrow, S.branchA, S.branchB, S.selected].forEach(function (t) { t.draw(0); op(t.e, 1); });
+    S.futureB.border.setAttribute("stroke", C.border);
+    [S.inputArrow, S.branchA, S.branchB, S.selected, S.selectedB].forEach(function (t) { t.draw(0); op(t.e, 1); });
+    op(S.conclusion, 0);
     op(S.futureA, 0.25); op(S.futureB, 0.25);
   }
 
@@ -944,18 +950,37 @@
     tl.draw(S.inputArrow, 250, 650);
     tl.draw(S.branchA, 1000, 900); tl.draw(S.branchB, 1000, 900);
     tl.fade(S.futureA, 0.25, 1, 1500, 450); tl.fade(S.futureB, 0.25, 1, 1500, 450);
-    // Hold the ambiguity long enough to read both outcomes, then show what iWAM adds.
-    tl.set(5000, function () {
-      setLines(S.phase, "2. Supply features for future A");
-      setLines(S.input.title, "Features for future A");
-      setLines(S.input.detail, "+ current-scene features");
-      S.input.rect.setAttribute("stroke", C.brand);
-      setLines(S.policy.detail, "Actions for A");
+    tl.fade(S.conclusion, 0, 1, 1900, 450);
+    tl.set(1900, function () {
+      S.futureA.border.setAttribute("stroke", C.n2c);
+      S.futureB.border.setAttribute("stroke", C.n2c);
+      S.policy.rect.setAttribute("stroke", C.n2c);
     });
-    tl.draw(S.selected, 5300, 1100);
-    tl.fade([S.branchB.e, S.branchB.head], 1, 0.25, 5300, 900);
-    tl.set(6400, function () { S.futureA.border.setAttribute("stroke", C.brand); });
-    tl.set(7600, function () {});
+    // First hold identical observation features with both futures unresolved.
+    // Then vary the future features while the observation remains fixed: A leads to A, B to B.
+    tl.set(5500, function () {
+      setLines(S.phase, "2. Add features that identify a future");
+      setLines(S.input.title, "Features for future A");
+      setLines(S.input.detail, "+ same observation");
+      S.input.rect.setAttribute("stroke", C.brand);
+      S.policy.rect.setAttribute("stroke", C.brand);
+      S.futureA.border.setAttribute("stroke", C.border);
+      S.futureB.border.setAttribute("stroke", C.border);
+      setLines(S.policy.detail, "Actions for A");
+      setLines(S.conclusion, "Features for A distinguish it from B.");
+    });
+    tl.draw(S.selected, 5800, 1100);
+    tl.set(6900, function () { S.futureA.border.setAttribute("stroke", C.brand); });
+    tl.set(9000, function () {
+      setLines(S.input.title, "Features for future B");
+      setLines(S.policy.detail, "Actions for B");
+      setLines(S.conclusion, "Features for B distinguish it from A.");
+      S.futureA.border.setAttribute("stroke", C.border);
+    });
+    tl.fade([S.selected.e, S.selected.head], 1, 0, 9000, 300);
+    tl.draw(S.selectedB, 9300, 1100);
+    tl.set(10400, function () { S.futureB.border.setAttribute("stroke", C.brand); });
+    tl.set(11600, function () {});
   }
 
   function flowLayout(width) { return width >= 460 ? "wide" : "narrow"; }
