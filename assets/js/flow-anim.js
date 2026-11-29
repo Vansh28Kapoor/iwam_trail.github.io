@@ -915,19 +915,31 @@
     return { e: g, border: border };
   }
 
+  function specificityArrow(parent, path, color) {
+    var track = new Track(parent, path, { stroke: color, "stroke-width": 2.5 });
+    var end = track.pt(1), g = mk("g", {}, parent);
+    mk("path", { d: "M -7 -4 L 0 0 L -7 4", fill: "none", stroke: color,
+      "stroke-width": 2.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    track.head = new N(g, end[0], end[1]);
+    track.head.r = track.angle(1);
+    track.head.apply();
+    op(track.head, 0);
+    return track;
+  }
+
   function buildSpecificity(w) {
     var root = w.scene, S = {};
     S.phase = label(root, 280, 27, "", { a: "middle", fs: 22, fill: C.brand, weight: 700 });
     S.input = requirementBox(root, 18, 50, 248, "", "", C.c2n);
-    S.policy = requirementBox(root, 354, 50, 188, "Action policy", "", C.act);
-    // End each arrow at its destination border, with a vertical final segment above each frame.
-    var pathA = "M 448 128 L 448 145 L 132 145 L 132 174";
-    var pathB = "M 448 128 L 448 155 L 428 155 L 428 174";
-    S.inputArrow = new Track(root, "M 268 88 L 352 88", { stroke: C.text2, "stroke-width": 3 }).addHead(root, C.text2);
-    S.branchA = new Track(root, pathA, { stroke: C.link, "stroke-width": 3 }).addHead(root, C.link);
-    S.branchB = new Track(root, pathB, { stroke: C.link, "stroke-width": 3 }).addHead(root, C.link);
-    S.selected = new Track(root, pathA, { stroke: C.brand, "stroke-width": 4 }).addHead(root, C.brand);
-    S.selectedB = new Track(root, pathB, { stroke: C.brand, "stroke-width": 4 }).addHead(root, C.brand);
+    S.policy = requirementBox(root, 334, 50, 188, "Action policy", "", C.act);
+    // Align the policy with future B, and leave a consistent gap between arrow tips and borders.
+    var pathA = "M 428 134 L 428 138 Q 428 144 422 144 L 138 144 Q 132 144 132 150 L 132 168";
+    var pathB = "M 428 134 L 428 168";
+    S.inputArrow = specificityArrow(root, "M 274 88 L 326 88", C.text2);
+    S.branchA = specificityArrow(root, pathA, C.link);
+    S.branchB = specificityArrow(root, pathB, C.link);
+    S.selected = specificityArrow(root, pathA, C.brand);
+    S.selectedB = specificityArrow(root, pathB, C.brand);
     S.futureA = requirementFuture(w, 24, 176, "fut2", "Future A", "Grasp at the hinge");
     S.futureB = requirementFuture(w, 320, 176, "alt1", "Future B", "Squeeze the arms");
     S.conclusion = label(root, 280, 365, "", { a: "middle", fs: 19, fill: C.text2 });
