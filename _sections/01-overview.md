@@ -35,14 +35,6 @@ latency_chart:
       color: "#C2496A"
       ours: true
   views:
-    - name: Real world
-      points:
-        - { method: FastWAM, latency: 41, success: 13.3, pos: right }
-        - { method: iWAM, latency: 63, success: 85.0, pos: above }
-        - { method: IDM, latency: 397, success: 80.0, pos: above }
-      arrows:
-        - { kind: horizontal, from: IDM, to: iWAM, y: 55, text: "6.3× faster" }
-        - { kind: vertical, from: FastWAM, to: iWAM, text: "6.4× success", color: "#a3214f" }
     - name: Simulation
       points:
         - { method: FastWAM, latency: 41, success: 9.2, pos: right }
@@ -52,6 +44,14 @@ latency_chart:
       arrows:
         - { kind: horizontal, from: IDM, to: iWAM, y: 55, text: "6.3× faster" }
         - { kind: vertical, from: FastWAM, to: iWAM, text: "10× success", color: "#a3214f" }
+    - name: Real world
+      points:
+        - { method: FastWAM, latency: 41, success: 13.3, pos: right }
+        - { method: iWAM, latency: 63, success: 85.0, pos: above }
+        - { method: IDM, latency: 397, success: 80.0, pos: above }
+      arrows:
+        - { kind: horizontal, from: IDM, to: iWAM, y: 55, text: "6.3× faster" }
+        - { kind: vertical, from: FastWAM, to: iWAM, text: "6.4× success", color: "#a3214f" }
 ---
 
 {% include takeaways.html items=page.takeaways chart=page.latency_chart %}

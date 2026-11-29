@@ -52,6 +52,13 @@ then:  {% include showcase.html id="rollouts" groups=page.video_groups rate=page
 {%- if t.instruction %}
 <p class="story-instruction">“{{ t.instruction }}”</p>
 {%- endif %}
+<ul class="story-outcomes">
+{%- for v in t.videos %}
+{%- if v.description %}
+<li class="is-{{ v.status | default: 'failure' }}"><strong>{{ v.method | remove: " (ours)" }}</strong> {{ v.description }}</li>
+{%- endif %}
+{%- endfor %}
+</ul>
 </div>
 {%- for v in t.videos %}
 {%- assign status = v.status | default: "failure" %}

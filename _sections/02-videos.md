@@ -8,47 +8,6 @@ order: 2
 # screen readers. The files are recorded at 1×; every clip plays at `rate` (shown as a badge in the corner).
 video_rate: 1
 video_groups:
-  - name: DROID Real-World
-    tasks:
-      - task: "Blocks → Bowl"
-        instruction: "put all the blocks in the bowl."
-        videos:
-          - method: FastWAM
-            status: failure
-            src: /assets/videos/fail_blocks.mp4
-            poster: /assets/videos/fail_blocks_poster.webp
-            description: "places two blocks, then stalls over the bowl."
-          - method: 𝒊WAM (ours)
-            status: success
-            src: /assets/videos/hero_blocks.mp4
-            poster: /assets/videos/hero_blocks_poster.webp
-            description: "places all three blocks."
-      - task: "Pen: Cup → Table"
-        instruction: "take the pen from the cup and place it on the table."
-        videos:
-          - method: FastWAM
-            status: failure
-            src: /assets/videos/fail_pen.mp4
-            poster: /assets/videos/fail_pen_poster.webp
-            description: "grabs the cup instead of the pen."
-          - method: 𝒊WAM (ours)
-            status: success
-            src: /assets/videos/hero_pen.mp4
-            poster: /assets/videos/hero_pen_poster.webp
-            description: "lifts the pen out and sets it on the table."
-      - task: "Fold Towel"
-        instruction: "fold the towel."
-        videos:
-          - method: FastWAM
-            status: failure
-            src: /assets/videos/fail_towel.mp4
-            poster: /assets/videos/fail_towel_poster.webp
-            description: "hovers over the towel edge without grasping it."
-          - method: 𝒊WAM (ours)
-            status: success
-            src: /assets/videos/hero_towel.mp4
-            poster: /assets/videos/hero_towel_poster.webp
-            description: "grasps the edge and folds the towel over."
   - name: DROID Simulation
     tasks:
       - task: "Cube → Bowl"
@@ -90,6 +49,47 @@ video_groups:
             src: /assets/videos/sim_banana_bin_iwam.mp4
             poster: /assets/videos/sim_banana_bin_iwam_poster.webp
             description: "lowers the banana into the bin."
+  - name: DROID Real-World
+    tasks:
+      - task: "Blocks → Bowl"
+        instruction: "put all the blocks in the bowl."
+        videos:
+          - method: FastWAM
+            status: failure
+            src: /assets/videos/fail_blocks.mp4
+            poster: /assets/videos/fail_blocks_poster.webp
+            description: "places two blocks, then stalls over the bowl."
+          - method: 𝒊WAM (ours)
+            status: success
+            src: /assets/videos/hero_blocks.mp4
+            poster: /assets/videos/hero_blocks_poster.webp
+            description: "places all three blocks."
+      - task: "Pen: Cup → Table"
+        instruction: "take the pen from the cup and place it on the table."
+        videos:
+          - method: FastWAM
+            status: failure
+            src: /assets/videos/fail_pen.mp4
+            poster: /assets/videos/fail_pen_poster.webp
+            description: "grabs the cup instead of the pen."
+          - method: 𝒊WAM (ours)
+            status: success
+            src: /assets/videos/hero_pen.mp4
+            poster: /assets/videos/hero_pen_poster.webp
+            description: "lifts the pen out and sets it on the table."
+      - task: "Fold Towel"
+        instruction: "fold the towel."
+        videos:
+          - method: FastWAM
+            status: failure
+            src: /assets/videos/fail_towel.mp4
+            poster: /assets/videos/fail_towel_poster.webp
+            description: "hovers over the towel edge without grasping it."
+          - method: 𝒊WAM (ours)
+            status: success
+            src: /assets/videos/hero_towel.mp4
+            poster: /assets/videos/hero_towel_poster.webp
+            description: "grasps the edge and folds the towel over."
 ---
 
 {% assign imagination = site.sections | where: "anchor", "imagination" | first %}
