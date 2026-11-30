@@ -1419,7 +1419,7 @@
   var PIPE_TXT = {
     train: "Training", infer: "Inference",
     frame: "current frame", instr: "+ instruction",
-    vm: "Video model", frozen: "frozen", feats: "features", an: "Action network",
+    vm: "Video model", vmFlow: "Flow map video model", frozen: "frozen", feats: "features", an: "Action network",
     predicted: "predicted", demonstrated: "demonstrated", actions: "actions",
     noFuture: "no future", demo: "demonstration", generated: "generated future", generatedShort: "generated",
     ghost: "future", never: "never generated",
@@ -1469,7 +1469,29 @@
   };
   var NEUTRAL = { line: "#c3c8d2", dot: "#4b5266", frozen: "#5d6f88" };
 
+  // The video model's name in both panels: 𝒊WAM's is the learned flow map. A longer name is shifted right of the
+  // panel edge as needed and shrunk until it, the gap, and the "frozen" mark fit left of the lanes through the box.
+  function vmName(P, flow) {
+    var L = P.L, vm = L.vm, t = P.vmLabel, fs = vm.fs, base = vm.y + vm.h / 2;
+    setLines(t, flow ? PIPE_TXT.vmFlow : PIPE_TXT.vm);
+    t.setAttribute("text-anchor", "middle"); t.setAttribute("x", L.lx); t.setAttribute("font-size", fs);
+    t.setAttribute("y", r1(base + fs * 0.36)); P.snow.removeAttribute("transform");
+    if (!flow) return;
+    var snowW, snowLeft, limit = L.rx - L.lane - 8, gap = L.fs * 0.9, left, w;
+    try { var bb = P.snow.getBBox(); snowW = bb.width; snowLeft = bb.x; } catch (e) { snowW = L.fs * 4.2; snowLeft = L.snowX - L.fs * 0.5; }
+    for (; fs > vm.fs * 0.7; fs -= 0.5) {
+      t.setAttribute("font-size", fs);
+      try { w = t.getComputedTextLength(); } catch (e) { w = fs * 10.4; }
+      left = Math.max(vm.x + 10, L.lx - w / 2);
+      if (left + w + gap + snowW <= limit) break;
+    }
+    t.setAttribute("text-anchor", "start"); t.setAttribute("x", r1(left));
+    t.setAttribute("y", r1(base + fs * 0.36));
+    P.snow.setAttribute("transform", "translate(" + r1(left + w + gap - snowLeft) + " 0)");
+  }
+
   function tone(S, k) {
+    if (S.train && S.train.vmLabel) [S.train, S.infer].forEach(function (P) { vmName(P, k === "iwam"); });
     var t = TONES[k], st = S.w.scene.style;
     st.setProperty("--p-tone", t[0]); st.setProperty("--p-soft", t[1]);
     st.setProperty("--p-ink", t[2]); st.setProperty("--p-line", t[3]);
@@ -1602,7 +1624,7 @@
     mk("rect", { x: vm.x, y: vmTop, width: vm.w, height: vm.h, rx: 12, "class": "a-vm" }, lBoxes);
     P.vmFlash = mk("rect", { x: vm.x, y: vmTop, width: vm.w, height: vm.h, rx: 12 }, lBoxes);
     P.vmFlash.style.fill = "var(--p-tone)";
-    label(lBoxes, LX, r1(vmMid + vm.fs * 0.36), T.vm, { a: "middle", fs: vm.fs, weight: 700, cls: "a-vm-t" });
+    P.vmLabel = label(lBoxes, LX, r1(vmMid + vm.fs * 0.36), T.vm, { a: "middle", fs: vm.fs, weight: 700, cls: "a-vm-t" });
     P.snow = mk("g", {}, lBoxes);
     snowflake(P.snow, L.snowX, vmMid, fs / 21, NEUTRAL.frozen);
     label(P.snow, r1(L.snowX + fs * 0.78), r1(vmMid + base), T.frozen, { fs: fs, fill: NEUTRAL.frozen, weight: 600 });

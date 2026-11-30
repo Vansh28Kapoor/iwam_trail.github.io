@@ -100,4 +100,6 @@ video_groups:
 ---
 
 {% assign imagination = site.sections | where: "anchor", "imagination" | first %}
+<p class="lead">Both FastWAM and 𝒊WAM are trained on the same DROID demonstrations, with the same pretrained backbone initialization and action-expert architecture. The rollouts below compare their behavior in environments unseen during training.</p>
+
 {% include showcase.html id="rollouts" groups=page.video_groups rate=page.video_rate imagination=imagination %}
