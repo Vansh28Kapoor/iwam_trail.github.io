@@ -661,14 +661,31 @@
       }
       S.trail[k] = new Track(lTrails, G.curve[k], { stroke: C.n2c, "stroke-width": 3.5, opacity: 0.9 }).addHead(lTrails, C.n2c);
       S.one[k] = new Track(lTrails, G.one[k], { stroke: C.n2c, "stroke-width": 3.5, opacity: 0.9 }).addHead(lTrails, C.n2c);
-      S.jump[k] = new Track(lTrails, G.jump[k], { stroke: C.n2c, "stroke-width": 3.5, opacity: 0.9 }).addHead(lTrails, C.n2c);
+      S.jump[k] = w.def && w.def.key === "flowalign"
+        ? diagramArrow(lTrails, G.jump[k], C.n2c, 3, 1.25)
+        : new Track(lTrails, G.jump[k], { stroke: C.n2c, "stroke-width": 3.5, opacity: 0.9 }).addHead(lTrails, C.n2c);
       S.approx[k] = new Track(lTrails, G.approx[k], { stroke: C.n2c, "stroke-width": 3.5, opacity: 0.9 }).addHead(lTrails, C.n2c);
     });
-    S.glow = mk("path", { d: G.jump.A, fill: "none", stroke: C.n2c, "stroke-width": 16, "stroke-linecap": "round" }, lTrails);
+    S.glow = mk("path", { d: G.jump.A, fill: "none", stroke: C.n2c, "stroke-width": w.def && w.def.key === "flowalign" ? 0 : 16, "stroke-linecap": "round" }, lTrails);
     lTrails.insertBefore(S.glow, lTrails.firstChild);
-    S.blue = new Track(lTrails, G.blue, { stroke: C.c2n, "stroke-width": 3.5 }).addHead(lTrails, C.c2n);
+    var bluePath = G.blue;
+    if (w.def && w.def.key === "flowalign") {
+      // Keep the arrowhead outside the noise marker, and separate the two paths at the frame.
+      var coords = bluePath.split(" "), n = coords.length;
+      var dx = +coords[n - 2] - G.s.A[0], dy = +coords[n - 1] - G.s.A[1];
+      var clearance = (G.sr + 13) / Math.sqrt(dx * dx + dy * dy);
+      coords[n - 2] = r1(G.s.A[0] + dx * clearance);
+      coords[n - 1] = r1(G.s.A[1] + dy * clearance);
+      if (G.vb[0] < 500) coords[1] = G.fut.A[0] + 28;
+      bluePath = coords.join(" ");
+    }
+    S.blue = w.def && w.def.key === "flowalign"
+      ? diagramArrow(lTrails, bluePath, C.c2n, 3, 1.25)
+      : new Track(lTrails, G.blue, { stroke: C.c2n, "stroke-width": 3.5 }).addHead(lTrails, C.c2n);
     S.okTrail = new Track(lTrails, G.jump.A, { stroke: C.ok, "stroke-width": 3.5 }).addHead(lTrails, C.ok);
-    S.badTrail = new Track(lTrails, G.jump.B, { stroke: C.bad, "stroke-width": 3.5 }).addHead(lTrails, C.bad);
+    S.badTrail = w.def && w.def.key === "flowalign"
+      ? diagramArrow(lTrails, G.jump.B, C.bad, 3, 1.25)
+      : new Track(lTrails, G.jump.B, { stroke: C.bad, "stroke-width": 3.5 }).addHead(lTrails, C.bad);
 
     // possible futures from the tongs round-trip clip (A: the demonstration, closing at the tongs' hinge;
     // B: generated from random noise, squeezing the arms shut) and the blurry average
@@ -915,11 +932,12 @@
     return { e: g, border: border };
   }
 
-  function specificityArrow(parent, path, color) {
-    var track = new Track(parent, path, { stroke: color, "stroke-width": 2.5 });
+  function diagramArrow(parent, path, color, width, size) {
+    width = width || 2.5; size = size || 1;
+    var track = new Track(parent, path, { stroke: color, "stroke-width": width });
     var end = track.pt(1), g = mk("g", {}, parent);
-    mk("path", { d: "M -7 -4 L 0 0 L -7 4", fill: "none", stroke: color,
-      "stroke-width": 2.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    mk("path", { d: "M " + (-7 * size) + " " + (-4 * size) + " L 0 0 L " + (-7 * size) + " " + (4 * size), fill: "none", stroke: color,
+      "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
     track.head = new N(g, end[0], end[1]);
     track.head.r = track.angle(1);
     track.head.apply();
@@ -935,11 +953,11 @@
     // Align the policy with future B, and leave a consistent gap between arrow tips and borders.
     var pathA = "M 428 134 L 428 138 Q 428 144 422 144 L 138 144 Q 132 144 132 150 L 132 168";
     var pathB = "M 428 134 L 428 168";
-    S.inputArrow = specificityArrow(root, "M 274 88 L 326 88", C.text2);
-    S.branchA = specificityArrow(root, pathA, C.link);
-    S.branchB = specificityArrow(root, pathB, C.link);
-    S.selected = specificityArrow(root, pathA, C.brand);
-    S.selectedB = specificityArrow(root, pathB, C.brand);
+    S.inputArrow = diagramArrow(root, "M 274 88 L 326 88", C.text2);
+    S.branchA = diagramArrow(root, pathA, C.link);
+    S.branchB = diagramArrow(root, pathB, C.link);
+    S.selected = diagramArrow(root, pathA, C.brand);
+    S.selectedB = diagramArrow(root, pathB, C.brand);
     S.futureA = requirementFuture(w, 24, 176, "fut2", "Future A", "Grasp at the hinge");
     S.futureB = requirementFuture(w, 320, 176, "alt1", "Future B", "Squeeze the arms");
     S.conclusion = label(root, 280, 365, "", { a: "middle", fs: 19, fill: C.text2 });
