@@ -913,7 +913,7 @@
   }
   // These two introductions show the policy's input and target before introducing noise recovery.
   // Outcomes are illustrative images, not a video-generation step in the inference path.
-  var REQUIREMENT_LAYOUTS = { wide: { vb: [560, 378] } };
+  var REQUIREMENT_LAYOUTS = { wide: { vb: [560, 412] } };
 
   function requirementBox(parent, x, y, width, title, detail, color) {
     var g = mk("g", {}, parent);
@@ -951,16 +951,17 @@
     S.input = requirementBox(root, 18, 50, 248, "", "", C.c2n);
     S.policy = requirementBox(root, 334, 50, 188, "Action policy", "", C.act);
     // Align the policy with future B, and leave a consistent gap between arrow tips and borders.
-    var pathA = "M 428 134 L 428 138 Q 428 144 422 144 L 138 144 Q 132 144 132 150 L 132 168";
-    var pathB = "M 428 134 L 428 168";
+    var pathA = "M 428 134 L 428 138 Q 428 144 422 144 L 138 144 Q 132 144 132 150 L 132 202";
+    var pathB = "M 428 134 L 428 202";
     S.inputArrow = diagramArrow(root, "M 274 88 L 326 88", C.text2);
     S.branchA = diagramArrow(root, pathA, C.link);
     S.branchB = diagramArrow(root, pathB, C.link);
     S.selected = diagramArrow(root, pathA, C.brand);
     S.selectedB = diagramArrow(root, pathB, C.brand);
-    S.futureA = requirementFuture(w, 24, 176, "fut2", "Future A", "Grasp at the hinge");
-    S.futureB = requirementFuture(w, 320, 176, "alt1", "Future B", "Squeeze the arms");
-    S.conclusion = label(root, 280, 365, "", { a: "middle", fs: 19, fill: C.text2 });
+    S.question = label(root, 280, 166, "Which future should\nthe policy follow?", { a: "middle", fs: 20, weight: 700 });
+    S.futureA = requirementFuture(w, 24, 210, "fut2", "Future A", "Grasp at the hinge");
+    S.futureB = requirementFuture(w, 320, 210, "alt1", "Future B", "Squeeze the arms");
+    S.conclusion = label(root, 280, 399, "", { a: "middle", fs: 19, fill: C.text2 });
     return S;
   }
 
@@ -976,12 +977,14 @@
     S.futureB.border.setAttribute("stroke", C.border);
     [S.inputArrow, S.branchA, S.branchB, S.selected, S.selectedB].forEach(function (t) { t.draw(0); op(t.e, 1); });
     op(S.conclusion, 0);
+    op(S.question, 0);
     op(S.futureA, 0.25); op(S.futureB, 0.25);
   }
 
   function explainSpecificity(S, tl) {
     tl.draw(S.inputArrow, 250, 650);
     tl.draw(S.branchA, 1000, 900); tl.draw(S.branchB, 1000, 900);
+    tl.fade(S.question, 0, 1, 1300, 450);
     tl.fade(S.futureA, 0.25, 1, 1500, 450); tl.fade(S.futureB, 0.25, 1, 1500, 450);
     tl.fade(S.conclusion, 0, 1, 1900, 450);
     tl.set(1900, function () {
@@ -991,6 +994,7 @@
     });
     // Hold current-observation and history features fixed with both futures unresolved.
     // Then vary only the future features: A leads to A, B to B.
+    tl.fade(S.question, 1, 0, 5500, 300);
     tl.set(5500, function () {
       setLines(S.phase, "2. Add features that identify a future");
       setLines(S.input.title, "Features for future A");

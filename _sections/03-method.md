@@ -40,18 +40,32 @@ roundtrip_videos:
 {% include anim-specificity.html %}
 </div>
 
-<div class="req-row">
+<div class="req-row req-row-text">
 <div class="req-text">
 <span class="req">Requirement 2</span>
 <h3>Future–action alignment</h3>
 <p>A demonstration pairs a future with the actions that produced it. Training the policy on features of a different future gives it a conflicting target. Its input features and target actions must refer to the same future.</p>
 </div>
-{% include anim-alignment.html %}
 </div>
 
-### How 𝒊WAM obtains these features
+### How 𝒊WAM meets the design requirements
 
-A video model maps noise to a possible future. 𝒊WAM learns a bidirectional flow map that also maps a demonstrated future back to its noise. During training, one forward pass at this recovered noise supplies the action policy with features of the matching future.
+<div class="req-row req-row-text">
+<div class="req-text">
+<span class="req">Meeting Requirement 1</span>
+<h3>Features from a one-pass flow map</h3>
+<p>For fixed observations and a task, the flow ODE maps each noise sample to a particular future. 𝒊WAM learns a flow-map video model that approximates this transport in a single forward pass. The action policy conditions on intermediate features from that pass, without generating the corresponding video.</p>
+</div>
+</div>
+
+<div class="req-row">
+<div class="req-text">
+<span class="req">Meeting Requirement 2</span>
+<h3>Aligning features with demonstrated actions</h3>
+<p>During training, 𝒊WAM runs the learned flow map in reverse to recover the noise corresponding to the demonstrated future. A forward pass from this noise then supplies the action policy with features that match the demonstrated actions.</p>
+</div>
+{% include anim-alignment.html %}
+</div>
 
 The clips below show why this matters: recovered noise reconstructs the demonstrated future, while random noise can produce a different one.
 
