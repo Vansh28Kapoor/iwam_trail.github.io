@@ -54,7 +54,7 @@ roundtrip_videos:
 <div class="req-row">
 <div class="req-text">
 <span class="req">Implementing design principle 1</span>
-<h3>Features from a one-pass flow map</h3>
+<h3>Features from flow-map in a single pass</h3>
 <p>For fixed observations and a task, the flow ODE maps each noise sample to a particular future. 𝒊WAM learns a flow-map video model that approximates this transport in a single forward pass. The action policy conditions on intermediate features from that pass, without generating the corresponding video.</p>
 </div>
 {% include anim-flow-map.html %}
