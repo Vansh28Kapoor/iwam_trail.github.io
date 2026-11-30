@@ -6,12 +6,21 @@ Define both in the section's front matter (see _sections/01-overview.md):
       text: "One supporting sentence; **bold** sparingly."
   latency_chart: ...            # same format as any chart (see chart.html)
 then:  {% include takeaways.html items=page.takeaways chart=page.latency_chart %}
+With anim="anim-hero.html", that animation sits beside the chart instead and the takeaways go in a row below.
 {%- endcomment -%}
-<div class="overview">
+<div class="overview{% if include.anim %} has-anim{% endif %}">
 <div class="overview-chart">
 {% include chart.html id="latency" data=include.chart %}
 </div>
+{%- if include.anim %}
+<div class="overview-anim">
+{% include {{ include.anim }} %}
+</div>
+</div>
+<div class="takeaways takeaways-row">
+{%- else %}
 <div class="takeaways">
+{%- endif %}
 {%- for t in include.items %}
 <article class="takeaway-card">
 <span class="takeaway-eyebrow">Takeaway {{ forloop.index }}</span>
@@ -20,4 +29,6 @@ then:  {% include takeaways.html items=page.takeaways chart=page.latency_chart %
 </article>
 {%- endfor %}
 </div>
+{%- unless include.anim %}
 </div>
+{%- endunless %}

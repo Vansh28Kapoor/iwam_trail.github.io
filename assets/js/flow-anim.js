@@ -1491,7 +1491,7 @@
   }
 
   function tone(S, k) {
-    if (S.train && S.train.vmLabel) [S.train, S.infer].forEach(function (P) { vmName(P, k === "iwam"); });
+    [S.train, S.infer].forEach(function (P) { if (P && P.vmLabel) vmName(P, k === "iwam"); });
     var t = TONES[k], st = S.w.scene.style;
     st.setProperty("--p-tone", t[0]); st.setProperty("--p-soft", t[1]);
     st.setProperty("--p-ink", t[2]); st.setProperty("--p-line", t[3]);
@@ -1611,7 +1611,7 @@
     var tk = L.tok, tokTop = tk.y - tk.s / 2;
     var gapTop = (row1Bot + vmTop) / 2, gapBot = (vmBot + stackTop) / 2, gapFeat = (vmBot + aeTop) / 2;
 
-    label(lTop, L.head.x, L.head.y, kind === "train" ? T.train : T.infer, { fs: L.head.fs, weight: 700 });
+    P.head = label(lTop, L.head.x, L.head.y, kind === "train" ? T.train : T.infer, { fs: L.head.fs, weight: 700 });
 
     // fixed, neutral: current frame -> video model -> features -> action network -> actions
     pArrow(lLinks, LX, row1Bot + 3, LX, vmTop - 3, L);
@@ -1890,6 +1890,32 @@
     startStep: function () { var i = pipeIndex(QUERY.get("pipeline")); return i >= 0 ? i : 0; }
   };
 
+  /* Overview: 𝒊WAM's inference panel on its own, beside the success-vs-latency plot. The viewBox scales it. */
+  function heroIwam(S, tl) {
+    var B = S.infer, T = PIPE_TXT;
+    tl.set(0, function () {
+      tone(S, "iwam");
+      B.fut.place(T.ghost, T.never); featTone(B, true);
+      setNoise(B, "rand"); B.noise.place("");
+      B.lblFeat.style.fill = "var(--p-ink)";
+    });
+    tl.fade(B.noise.ph, 1, 0, 250, 300);
+    tl.fade(B.noise.g, 0, 1, 250, 380);
+    featurePass(tl, B, 700, { noise: true, badge: "1 pass" });
+  }
+  var PIPE_HERO = {
+    key: "hero",
+    layouts: { one: { vb: [432, 444] } },
+    layoutFor: function () { return "one"; },
+    build: function (w) {
+      var P = buildPanel(w, w.scene, PANEL.wide, "infer", 0, 0);
+      setLines(P.head, "𝒊WAM at inference");
+      return { w: w, infer: P };
+    },
+    reset: function (S) { resetPanel(S.infer); },
+    steps: [function (S, tl) { heroIwam(S, slowed(tl, 0, 1.25)); }]
+  };
+
   /* ------------------------------------------------------------------ boot */
 
   function boot() {
@@ -1907,6 +1933,8 @@
     // Test hook: ?seek=MS freezes the two requirement animations at that time.
     var sk = parseInt(QUERY.get("seek"), 10);
     if (sk >= 0) ["spec", "req2", "flowmap", "align"].forEach(function (k) { if (api[k]) api[k].seek(sk); });
+    var heroEl = document.getElementById("anim-hero");
+    if (heroEl && heroEl.querySelector("svg.anim-svg")) api.hero = new Widget(heroEl, PIPE_HERO).api(function () { return 0; });
     var pipeEl = document.getElementById("anim-pipeline");
     if (pipeEl && pipeEl.querySelector("svg.anim-svg")) {
       api.pipeline = new Widget(pipeEl, PIPE).api(pipeIndex);

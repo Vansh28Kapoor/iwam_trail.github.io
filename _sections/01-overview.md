@@ -54,7 +54,7 @@ latency_chart:
         - { kind: vertical, from: FastWAM, to: iWAM, text: "6.4× success", color: "#a3214f" }
 ---
 
-{% include takeaways.html items=page.takeaways chart=page.latency_chart %}
+{% include takeaways.html items=page.takeaways chart=page.latency_chart anim="anim-hero.html" %}
 
 <details class="full-abstract" markdown="1">
 <summary>Abstract</summary>

@@ -1,0 +1,23 @@
+{%- comment -%}
+Overview animation beside the success-vs-latency plot: 𝒊WAM at inference, in the same style as the Training and
+inference animation (one panel, no tabs). Sampled noise and the current frame go through the flow map video model
+once; its features go to the action network; the future is never generated. Geometry and motion live in
+assets/js/flow-anim.js (PIPE_HERO). Keep this file free of blank lines: it is one HTML block inside Markdown.
+{%- endcomment -%}
+<figure class="anim anim-hero" id="anim-hero" data-anim="hero" aria-label="𝒊WAM at inference">
+<div class="anim-stage">
+<svg class="anim-svg" viewBox="0 0 432 444" role="img" aria-label="𝒊WAM at inference: random noise and the current frame with the instruction go through the flow map video model in a single pass. Its features go to the action network, which outputs actions. The future is never generated.">
+<defs>
+<image data-img="obs" href="{{ '/assets/img/anim/obs.webp' | relative_url }}" width="640" height="360"/>
+<image data-img="fut3" href="{{ '/assets/img/anim/fut3.webp' | relative_url }}" width="640" height="360"/>
+<image data-img="alt1" href="{{ '/assets/img/anim/alt1.webp' | relative_url }}" width="640" height="360"/>
+<image data-img="noise_prior" href="{{ '/assets/img/anim/noise_prior.webp' | relative_url }}" width="320" height="180"/>
+<image data-img="noise_fut3" href="{{ '/assets/img/anim/noise_fut3.webp' | relative_url }}" width="320" height="180"/>
+</defs>
+</svg>
+<noscript><p class="anim-noscript">Enable JavaScript to see 𝒊WAM at inference: one pass through the flow map video model gives the action policy future-specific features without generating the future.</p></noscript>
+</div>
+<div class="anim-controls" role="group" aria-label="Animation controls">
+<button type="button" class="anim-play is-playing" aria-label="Pause animation"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
+</div>
+</figure>
