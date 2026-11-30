@@ -7,7 +7,7 @@ order: 4
 # ---- Success rates (bar chart). One list per method, in the order of `groups`. ----
 # A method that has no list in a view (π₀.₅ on the real robot) is left out of that view.
 success_chart:
-  title: "Success rate in unseen environments"
+  title: "Success rate in unseen environments (DROID)"
   y_label: "Success rate (%)"
   methods:
     - key: FastWAM
