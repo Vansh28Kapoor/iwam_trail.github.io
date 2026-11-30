@@ -35,7 +35,7 @@ roundtrip_videos:
 <div class="req-text">
 <span class="req">Design choice 1</span>
 <h3>Conditioning on a specific future</h3>
-<p>The same observations and task can lead to multiple futures, each requiring different actions. Features of the current observation and history alone do not distinguish which future the policy should follow. Conditioning on features that identify a specific future resolves this ambiguity, which simplifies policy learning.</p>
+<p>FastWAM conditions only on the current observation and <a href="#motivation">generalizes poorly to unseen settings</a>. The same observations and task can lead to multiple futures, each requiring different actions. Features of the current observation and history alone do not distinguish which future the policy should follow. Conditioning on features that identify a specific future resolves this ambiguity, which simplifies policy learning.</p>
 </div>
 {% include anim-specificity.html %}
 </div>

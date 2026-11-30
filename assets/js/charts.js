@@ -86,6 +86,60 @@
     }
   };
 
+  // Bar charts with `spans`: a coloured heading above a run of bars; a span with `mean` also gets a shaded
+  // band up to that level with a dashed line and label, and `arrow_from` draws an arrow from that bar up to it.
+  var spanDecor = {
+    id: "spanDecor",
+    beforeDatasetsDraw: function (chart) {
+      var spans = (chart.options.plugins.spanDecor || {}).spans || [];
+      if (chart.config.type !== "bar" || !spans.length) return;
+      var ctx = chart.ctx, a = chart.chartArea, xs = chart.scales.x, ys = chart.scales.y;
+      var step = xs.getPixelForValue(1) - xs.getPixelForValue(0), small = chart.width < 420;
+      // Follow the bars as they grow, so the mean level, its arrow and its label rise with them.
+      var data0 = chart.data.datasets[0].data, bars0 = chart.getDatasetMeta(0).data, top = 0, grow = 1;
+      data0.forEach(function (v, i) { if (v > data0[top]) top = i; });
+      if (bars0[top]) {
+        var g = bars0[top].getProps(["y", "base"]), full = g.base - ys.getPixelForValue(data0[top]);
+        grow = full > 0 ? Math.max(0, Math.min(1, (g.base - g.y) / full)) : 1;
+      }
+      var zero = ys.getPixelForValue(0);
+      ctx.save();
+      spans.forEach(function (sp) {
+        var l = xs.getPixelForValue(sp.from) - step / 2 + 8, r = xs.getPixelForValue(sp.to) + step / 2 - 2;
+        ctx.strokeStyle = sp.color; ctx.fillStyle = sp.color; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(l, a.top - 12); ctx.lineTo(r, a.top - 12); ctx.stroke();
+        ctx.font = "700 " + (small ? "10.5px " : "12.5px ") + FONT;
+        ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+        ctx.fillText(sp.text, (l + r) / 2, a.top - 18);
+        if (sp.mean === undefined) return;
+        var my = zero + (ys.getPixelForValue(sp.mean) - zero) * grow, bl = l - 8;
+        ctx.globalAlpha = 0.16; ctx.fillRect(bl, my, a.right - bl, a.bottom - my); ctx.globalAlpha = 1;
+        ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(bl, my); ctx.lineTo(a.right, my); ctx.stroke();
+        if (sp.arrow_from !== undefined) {
+          var bar = chart.getDatasetMeta(0).data[sp.arrow_from];
+          var fy = zero + (ys.getPixelForValue(data0[sp.arrow_from]) - zero) * grow;
+          var bx = bar ? bar.x + bar.width / 2 : xs.getPixelForValue(sp.arrow_from), ax = bl - 12;
+          ctx.strokeStyle = chart.data.datasets[0].backgroundColor[sp.arrow_from] || sp.color;
+          ctx.beginPath(); ctx.moveTo(bx + 3, fy); ctx.lineTo(ax, fy); ctx.stroke();
+          ctx.strokeStyle = sp.color;
+          ctx.beginPath(); ctx.moveTo(ax, my); ctx.lineTo(bl, my); ctx.stroke();
+          ctx.setLineDash([]); ctx.lineWidth = 1.6;
+          if (fy - my > 10) arrow(ctx, ax, fy, ax, my + 1);
+        }
+        if (sp.mean_text) {                       // above the dashed line, over the two shortest neighbouring bars
+          var data = chart.data.datasets[0].data, at = sp.from, best = Infinity;
+          for (var i = sp.from; i < sp.to; i++) { var m = Math.max(data[i], data[i + 1]); if (m < best) { best = m; at = i; } }
+          ctx.font = "700 " + (small ? "10.5px " : "12.5px ") + FONT;
+          ctx.globalAlpha = grow;
+          ctx.fillText(sp.mean_text, xs.getPixelForValue(at) + step / 2, my - 5);
+          ctx.globalAlpha = 1;
+        }
+      });
+      ctx.restore();
+    }
+  };
+
   // Scatter: method names + values next to the points, and the paper's "faster" / "higher success" arrows.
   var scatterDecor = {
     id: "scatterDecor",
@@ -198,7 +252,8 @@
         key: m.key,
         isOurs: !!m.ours,
         data: (view.series || {})[m.key] || [],
-        backgroundColor: m.color,
+        backgroundColor: m.colors || m.color,
+        maxBarThickness: m.colors ? 58 : undefined,
         borderWidth: 0,
         barPercentage: 1.0,
         categoryPercentage: 0.8
@@ -211,7 +266,7 @@
         responsive: true,
         maintainAspectRatio: false,
         animation: reduceMotion ? false : { duration: 900, easing: "easeOutQuart" },
-        layout: { padding: { top: 18, right: 6, left: 2 } },
+        layout: { padding: { top: (view.spans || []).length ? 46 : 18, right: 6, left: 2 } },
         scales: {
           x: {
             grid: { display: false },
@@ -237,8 +292,8 @@
             }
           },
           y: {
-            beginAtZero: true, max: 100,
-            ticks: { stepSize: 20, color: MUTED, callback: function (v) { return v + "%"; } },
+            beginAtZero: true, max: spec.y_max || 100,
+            ticks: { stepSize: spec.y_step || 20, color: MUTED, callback: function (v) { return v + "%"; } },
             grid: { color: GRID },
             border: { display: false },
             title: { display: !!spec.y_label, text: spec.y_label, color: TEXT2, font: { size: 12.5, weight: "600" } }
@@ -247,7 +302,9 @@
         // Very narrow phones (< 360px): drop the y-axis title (the ticks already say %) so bars stay wide enough for labels.
         onResize: function (chart, size) { chart.options.scales.y.title.display = !!spec.y_label && size.width >= TINY; },
         plugins: {
+          spanDecor: { spans: view.spans || [] },
           legend: {
+            display: spec.legend !== false,
             position: "bottom",
             labels: {
               usePointStyle: true, pointStyle: "rect", padding: 18, color: INK, font: { size: 12.5 },
@@ -266,7 +323,7 @@
         },
         interaction: { mode: "nearest", intersect: true }
       },
-      plugins: [barDecor, avgSeparator]
+      plugins: [spanDecor, barDecor, avgSeparator]
     };
   }
 
