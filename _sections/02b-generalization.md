@@ -34,9 +34,9 @@ gap_chart:
 </div>
 <div class="takeaways">
 <article class="takeaway-card">
-<span class="takeaway-eyebrow">Takeaway</span>
+<span class="takeaway-eyebrow">Key finding</span>
 <h3>FastWAM matches IDM in distribution but falls behind out of distribution.</h3>
-<p>The pretrained video model generalizes to unseen settings, but FastWAM’s observation-only conditioning fails to transfer this generalization to action prediction. Conditioning on a specific future, as IDM does, preserves it.</p>
+<p>The pretrained video model generalizes to unseen settings, but FastWAM’s observation-only conditioning fails to transfer this generalization to action prediction. By conditioning on a specific future, IDM is able to fully exploit the video model’s generalization capabilities.</p>
 </article>
 </div>
 </div>

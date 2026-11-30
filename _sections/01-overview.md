@@ -8,7 +8,7 @@ order: 1
 takeaways:
   - title: "Imagining the future helps WAMs generalize."
     text: "With the same pretrained video model, predicting a future before acting (IDM) succeeds far more often in unseen environments than acting from the current observation alone (FastWAM)."
-  - title: "𝒊WAM keeps the benefit without generating video."
+  - title: "𝒊WAM keeps the benefit of future imaginations without explicit generation."
     text: "𝒊WAM conditions its policy on an imagined future in a single video-model pass, retaining IDM’s generalization gains in unseen environments at over 6× lower latency."
 
 # ---- Success vs. latency (scatter, log-scale latency in ms). ----
