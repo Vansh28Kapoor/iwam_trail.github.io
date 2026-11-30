@@ -29,7 +29,7 @@ roundtrip_videos:
     badge: "0.5×"
 ---
 
-<p class="lead">Generating a future gives the policy a concrete outcome to act toward. 𝒊WAM retains that guidance using the video model’s internal features instead of a generated video. Two design choices make this shortcut effective: the features identify a particular future and, during training, match the demonstrated actions.</p>
+<p class="lead">The generalization benefit of future generation lies in the information it provides for action prediction, rather than in the generated video itself. 𝒊WAM extracts this information from a single forward pass through the video model. Two principles guide our design: future specificity and alignment with demonstrated actions during training.</p>
 
 <div class="req-row">
 <div class="req-text">
