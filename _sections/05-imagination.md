@@ -4,7 +4,7 @@ nav: Imagination
 anchor: imagination
 order: 5
 embedded: true
-intro: "For visualization, we decode the future predicted by a single pass through the flow-map video model and compare it with the executed rollout. 𝒊WAM does not generate video during control."
+intro: "For visualization, we decode the future predicted by a single pass through the flow map video model and compare it with the executed rollout. 𝒊WAM does not generate video during control."
 # Each clip is a 2 × 2 grid (top row: the real rollout; bottom row: what 𝒊WAM imagined), shown at its own size.
 imagination_videos:
   - task: "Pen: Cup → Table"
