@@ -21,7 +21,7 @@ with the executed rollout above the decoded future. Playback and tab handling us
 <div class="imagine-row-labels" aria-hidden="true"><span>{{ it.tags[0] }}</span><span>{{ it.tags[1] }}</span></div>
 <div class="video-frame">
 <video data-autoplay muted playsinline preload="none" width="{{ it.width }}" height="{{ it.height }}" style="aspect-ratio: {{ it.width }} / {{ it.height }}" poster="{{ it.poster | relative_url }}" aria-label="{{ it.task | escape }}. Top row: {{ it.tags[0] | escape }}. Bottom row: {{ it.tags[1] | escape }}. Left: exterior camera. Right: wrist camera.">
-<source src="{{ it.src | relative_url }}" type="video/mp4">
+<source src="{{ it.src | relative_url }}?v={{ site.time | date: '%s' }}" type="video/mp4">
 </video>
 <span class="imagine-tag is-top" aria-hidden="true">{{ it.tags[0] }}</span>
 <span class="imagine-tag is-bottom" aria-hidden="true">{{ it.tags[1] }}</span>

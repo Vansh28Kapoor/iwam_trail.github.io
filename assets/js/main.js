@@ -138,6 +138,7 @@
     }, { threshold: 0.35 });
     each("video[data-autoplay]", function (v) {
       v.muted = true;
+      v.loop = true;            // every clip replays continuously, like the animations
       v.addEventListener("pause", function () {
         if (v.dataset.autoPaused === "1") { v.dataset.autoPaused = ""; return; }
         if (!document.hidden && v.currentTime > 0 && !v.ended) v.dataset.userPaused = "1";

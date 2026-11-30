@@ -44,7 +44,7 @@ then:  {% include compare-rows.html id="compare" settings=page.comparisons rate=
 <figure class="video-card is-{{ status }}">
 <div class="video-frame">
 <video data-autoplay{% if include.rate %} data-rate="{{ include.rate }}"{% endif %} muted playsinline preload="none" poster="{{ v.poster | relative_url }}" aria-label="{{ v.method | escape }}, {{ it.task | escape }}: {{ v.description | escape }}">
-<source src="{{ v.src | relative_url }}" type="video/mp4">
+<source src="{{ v.src | relative_url }}?v={{ site.time | date: '%s' }}" type="video/mp4">
 </video>
 {%- if include.rate %}<span class="video-badge">{{ include.rate }}×</span>{% endif %}
 </div>

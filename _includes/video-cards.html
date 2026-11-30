@@ -16,7 +16,7 @@ then:  {% include video-cards.html items=page.my_cards %}
 <figure class="video-card{% if c.status %} is-{{ c.status }}{% endif %}">
 <div class="video-frame">
 <video data-autoplay{% if c.rate %} data-rate="{{ c.rate }}"{% endif %} muted playsinline preload="none"{% if c.poster %} poster="{{ c.poster | relative_url }}"{% endif %} aria-label="{{ c.title | escape }}{% if c.caption %}: {{ c.caption | strip_html | escape }}{% endif %}">
-<source src="{{ c.src | relative_url }}" type="video/mp4">
+<source src="{{ c.src | relative_url }}?v={{ site.time | date: '%s' }}" type="video/mp4">
 </video>
 {%- if c.badge %}<span class="video-badge">{{ c.badge }}</span>{% endif %}
 </div>

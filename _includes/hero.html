@@ -27,7 +27,7 @@
     <figure class="hero-video">
       <div class="video-frame">
         <video data-autoplay muted playsinline preload="none" poster="{{ v.poster | relative_url }}" aria-label="{{ v.label }}: {{ v.instruction }}">
-          <source src="{{ v.src | relative_url }}" type="video/mp4">
+          <source src="{{ v.src | relative_url }}?v={{ site.time | date: '%s' }}" type="video/mp4">
         </video>
         <span class="video-badge">1×</span>
       </div>

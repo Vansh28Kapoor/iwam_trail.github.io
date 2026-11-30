@@ -5,7 +5,8 @@ anchor: videos
 order: 2
 # One group per setting; each group has one tab per task. A tab shows the task on the left and one row
 # of cards on the right: baselines first, ours last. `description` is shown next to the clips and read out by
-# screen readers. The files are recorded at 1×; every clip plays at `rate` (shown as a badge in the corner).
+# screen readers. The files are recorded at 1×; every clip plays at `video_rate`, unless it sets its
+# own `rate` (the real-world clips, both methods, play at 2×). The speed is shown as a badge in the corner.
 video_rate: 1
 video_groups:
   - name: DROID Simulation
@@ -57,12 +58,14 @@ video_groups:
           - method: FastWAM
             status: failure
             src: /assets/videos/fail_blocks.mp4
-            poster: /assets/videos/fail_blocks_poster.webp
+            poster: /assets/videos/fail_blocks_poster.jpg
+            rate: 2
             description: "places two blocks, then stalls over the bowl."
           - method: 𝒊WAM (ours)
             status: success
             src: /assets/videos/hero_blocks.mp4
-            poster: /assets/videos/hero_blocks_poster.webp
+            poster: /assets/videos/hero_blocks_poster.jpg
+            rate: 2
             description: "places all three blocks."
       - task: "Pen: Cup → Table"
         instruction: "take the pen from the cup and place it on the table."
@@ -70,12 +73,14 @@ video_groups:
           - method: FastWAM
             status: failure
             src: /assets/videos/fail_pen.mp4
-            poster: /assets/videos/fail_pen_poster.webp
+            poster: /assets/videos/fail_pen_poster.jpg
+            rate: 2
             description: "grabs the cup instead of the pen."
           - method: 𝒊WAM (ours)
             status: success
             src: /assets/videos/hero_pen.mp4
-            poster: /assets/videos/hero_pen_poster.webp
+            poster: /assets/videos/hero_pen_poster.jpg
+            rate: 2
             description: "lifts the pen out and sets it on the table."
       - task: "Fold Towel"
         instruction: "fold the towel."
@@ -83,12 +88,14 @@ video_groups:
           - method: FastWAM
             status: failure
             src: /assets/videos/fail_towel.mp4
-            poster: /assets/videos/fail_towel_poster.webp
+            poster: /assets/videos/fail_towel_poster.jpg
+            rate: 2
             description: "hovers over the towel edge without grasping it."
           - method: 𝒊WAM (ours)
             status: success
             src: /assets/videos/hero_towel.mp4
-            poster: /assets/videos/hero_towel_poster.webp
+            poster: /assets/videos/hero_towel_poster.jpg
+            rate: 2
             description: "grasps the edge and folds the towel over."
 ---
 

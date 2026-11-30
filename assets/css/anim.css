@@ -164,27 +164,24 @@
   justify-content: center;
   gap: 8px;
 }
+/* Icon-only pause / play button. */
 .anim-play {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 10px 14px;
-  font: inherit;
-  font-size: .875rem;
-  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 1px solid var(--an-border);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
   color: var(--an-text-2);
   cursor: pointer;
   transition: border-color .2s, color .2s, background-color .2s;
 }
+.anim-control-label { display: none; }
 .anim-play:hover { border-color: var(--an-brand); color: var(--an-brand); }
-.anim-play svg { display: block; width: 18px; height: 18px; fill: currentColor; }
+.anim-play svg { display: block; width: 14px; height: 14px; fill: currentColor; }
 .anim-play .i-pause { display: none; }
 .anim-play.is-playing .i-pause { display: block; }
 .anim-play.is-playing .i-play { display: none; }

@@ -1,0 +1,24 @@
+{%- comment -%}
+Requirement 2 (future-action alignment) as a box diagram: the demonstration pairs a future with its actions; features of
+that future agree with the target, features of another future conflict. Words in the picture, geometry and motion:
+assets/js/flow-anim.js (buildAlignReq, explainAlignReq). The description below is read by screen readers. Keep this file
+free of blank lines.
+{%- endcomment -%}
+<figure class="anim method-explainer" id="anim-req2" data-anim="flow">
+<div class="anim-stage">
+<svg class="anim-svg" viewBox="0 -136 560 548" role="img" aria-label="A training demonstration pairs a demonstrated future with the actions that produced it; those actions are the training target. When the action policy is conditioned on features of the demonstrated future, its predicted actions can equal the demonstrated actions: consistent supervision. When it is conditioned on features of a different future, the same target contradicts what it sees: conflicting supervision.">
+{% include animation-context.html %}
+<defs>
+<image data-img="fut2" href="{{ '/assets/img/key/tongs_end_demo.jpg' | relative_url }}" width="320" height="180"/>
+<image data-img="alt1" href="{{ '/assets/img/key/tongs_end_random.jpg' | relative_url }}" width="320" height="180"/>
+</defs>
+</svg>
+<noscript><p class="anim-noscript">A training demonstration pairs a demonstrated future with the actions that produced it; those actions are the training target. When the action policy is conditioned on features of the demonstrated future, its predicted actions can equal the demonstrated actions: consistent supervision. When it is conditioned on features of a different future, the same target contradicts what it sees: conflicting supervision.</p></noscript>
+</div>
+<div class="anim-captions" aria-live="polite">
+<p class="anim-cap is-active" data-aria="A training demonstration pairs a demonstrated future with the actions that produced it; those actions are the training target. When the action policy is conditioned on features of the demonstrated future, its predicted actions can equal the demonstrated actions: consistent supervision. When it is conditioned on features of a different future, the same target contradicts what it sees: conflicting supervision.">A training demonstration pairs a demonstrated future with the actions that produced it; those actions are the training target. When the action policy is conditioned on features of the demonstrated future, its predicted actions can equal the demonstrated actions: consistent supervision. When it is conditioned on features of a different future, the same target contradicts what it sees: conflicting supervision.</p>
+</div>
+<div class="anim-controls" role="group" aria-label="Animation">
+<button type="button" class="anim-play is-playing" aria-label="Pause animation"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
+</div>
+</figure>

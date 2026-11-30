@@ -64,10 +64,11 @@ then:  {% include showcase.html id="rollouts" groups=page.video_groups rate=page
 {%- assign status = v.status | default: "failure" %}
 <figure class="video-card is-{{ status }}">
 <div class="video-frame">
-<video data-autoplay{% if include.rate %} data-rate="{{ include.rate }}"{% endif %} muted playsinline preload="none" poster="{{ v.poster | relative_url }}" aria-label="{{ v.method | escape }}, {{ t.task | escape }}: {{ v.description | escape }}">
-<source src="{{ v.src | relative_url }}" type="video/mp4">
+{%- assign rate = v.rate | default: include.rate %}
+<video data-autoplay{% if rate %} data-rate="{{ rate }}"{% endif %} muted playsinline preload="none" poster="{{ v.poster | relative_url }}" aria-label="{{ v.method | escape }}, {{ t.task | escape }}: {{ v.description | escape }}">
+<source src="{{ v.src | relative_url }}?v={{ site.time | date: '%s' }}" type="video/mp4">
 </video>
-{%- if include.rate %}<span class="video-badge">{{ include.rate }}×</span>{% endif %}
+{%- if rate %}<span class="video-badge">{{ rate }}×</span>{% endif %}
 </div>
 <figcaption><span class="card-title">{{ v.method }} <span class="status status-{{ status }}">{% if status == "success" %}Success{% else %}Fail{% endif %}</span></span></figcaption>
 </figure>

@@ -1,0 +1,24 @@
+{%- comment -%}
+Meeting Requirement 1: the flow ODE maps each noise sample to one future in many steps; the flow map approximates it in
+one pass (its arrows land slightly off); the policy reads that pass's features and no video is generated. Words in the
+picture, geometry and motion: assets/js/flow-anim.js (buildFlowMapReq, explainFlowMapReq). The description below is
+read by screen readers. Keep this file free of blank lines.
+{%- endcomment -%}
+<figure class="anim method-explainer" id="anim-flowmap" data-anim="flow">
+<div class="anim-stage">
+<svg class="anim-svg" viewBox="0 -136 560 548" role="img" aria-label="For a fixed observation and task, the flow ODE carries each sample of the noise prior to one particular future, A or B, in many small steps. The flow map approximates this transport for a sample in a single forward pass: its arrow lands slightly off the end of the ODE path. The action policy then reads the features of that pass, and the future is not generated as video.">
+{% include animation-context.html %}
+<defs>
+<image data-img="fut2" href="{{ '/assets/img/key/tongs_end_demo.jpg' | relative_url }}" width="320" height="180"/>
+<image data-img="alt1" href="{{ '/assets/img/key/tongs_end_random.jpg' | relative_url }}" width="320" height="180"/>
+</defs>
+</svg>
+<noscript><p class="anim-noscript">For a fixed observation and task, the flow ODE carries each sample of the noise prior to one particular future, A or B, in many small steps. The flow map approximates this transport for a sample in a single forward pass: its arrow lands slightly off the end of the ODE path. The action policy then reads the features of that pass, and the future is not generated as video.</p></noscript>
+</div>
+<div class="anim-captions" aria-live="polite">
+<p class="anim-cap is-active" data-aria="For a fixed observation and task, the flow ODE carries each sample of the noise prior to one particular future, A or B, in many small steps. The flow map approximates this transport for a sample in a single forward pass: its arrow lands slightly off the end of the ODE path. The action policy then reads the features of that pass, and the future is not generated as video.">For a fixed observation and task, the flow ODE carries each sample of the noise prior to one particular future, A or B, in many small steps. The flow map approximates this transport for a sample in a single forward pass: its arrow lands slightly off the end of the ODE path. The action policy then reads the features of that pass, and the future is not generated as video.</p>
+</div>
+<div class="anim-controls" role="group" aria-label="Animation">
+<button type="button" class="anim-play is-playing" aria-label="Pause animation"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
+</div>
+</figure>

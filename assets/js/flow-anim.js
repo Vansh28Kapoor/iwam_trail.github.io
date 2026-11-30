@@ -23,6 +23,7 @@
   var QUERY = new URLSearchParams(window.location.search);
   var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var STATIC = QUERY.get("static") === "1" || REDUCED;
+  var LOOP_HOLD = 1500;    // ms a finished animation stays up before it replays
   var NARROW_BELOW = 760;  // stage width (CSS px) under which the stacked layout is drawn (phones, tablets in portrait);
                            // a widget can pick its own layouts instead (def.layoutFor, used by the pipeline widget)
 
@@ -372,7 +373,7 @@
     this.root.classList.toggle("is-narrow", name === "narrow");
     var G = this.def.layouts[name];
     var context = this.svg.querySelector(".flow-context");
-    var contextScale = Math.min(1, G.vb[0] / 460);
+    var contextScale = G.vb[0] < 500 ? Math.min(1, G.vb[0] / 460) : 0.56 * G.vb[0] / 460;   // 56% of the width, top right
     var contextHeight = context ? 128 * contextScale + 8 : 0;
     this.svg.setAttribute("viewBox", "0 " + -contextHeight + " " + G.vb[0] + " " + (G.vb[1] + contextHeight));
     if (context) context.setAttribute("transform", "translate(" + (G.vb[0] - 460 * contextScale) + " " + (-contextHeight + 8) + ") scale(" + contextScale + ")");
@@ -427,15 +428,11 @@
     this.last = now;
     this.T += dt;
     var dur = this.tl.dur;
-    if (this.T >= dur) {
-      this.T = dur; this.tl.render(dur); this.endDrawn = true;
-      this.auto = false; this.frozen = true;
-      this.chrome();
-      return;
-    }
+    // Loop: hold the finished picture briefly, then play again from the start.
+    if (this.T >= dur + LOOP_HOLD) { this.go(this.idx, true); return; }
     if (this.T < dur) { this.tl.render(this.T); this.endDrawn = false; }
     else if (!this.endDrawn) { this.tl.render(dur); this.endDrawn = true; }
-    this.progress(this.auto ? this.T / dur : 0);
+    this.progress(this.auto ? Math.min(1, this.T / dur) : 0);
     this.raf = window.requestAnimationFrame(this.tick);
   };
 
@@ -559,35 +556,35 @@
     c2n: "future → noise", n2c: "noise → future",   // no pass count on future -> noise: it is not always one pass
     itsNoise: "its noise", ownNoise: "its own noise", randNoise: "random noise",
     feats: "what the policy reads", ask: "Which future should the policy follow?",
-    match: "matches the demonstrated actions", mismatch: "different future, different actions",
+    match: "matches demonstrated actions", mismatch: "different future, different actions",
     axisNoise: "noise", axisFuture: "future"
   };
 
   var FLOW_LAYOUTS = {
     wide: {
-      vb: [960, 500], fs: 20, sfs: 18,
+      vb: [960, 500], fs: 20, sfs: 27,
       counter: { x: 480, y: 32, pip: 16, pr: 5.5, fs: 20, h: 40 },
       cloud: { cx: 776, cy: 246, rx: 150, ry: 118, n: 270, seed: 7 },
       cloudLabel: { x: 776, y: 398, a: "middle" },
       s: { A: [716, 198], B: [818, 292] }, sr: 8,
-      card: { w: 336, h: 189, off: 10, r: 8, bandH: 36, bfs: 20 },
-      fut: { A: [186, 112], B: [186, 388] },
-      mean: [186, 250], meanS: 0.4,
-      curve: { A: "M 716 198 C 540 224 500 112 378 112", B: "M 818 292 C 640 274 500 388 378 388" },
-      one: { A: "M 716 198 L 300 250", B: "M 818 292 L 300 250" },
-      jump: { A: "M 716 198 Q 550 110 378 114", B: "M 818 292 Q 590 404 378 388" },
-      approx: { A: "M 716 198 Q 550 136 382 138", B: "M 818 292 Q 590 380 382 364" },
-      obsFeat: [372, 250], ask: [520, 250],
-      blue: "M 378 98 Q 550 -18 705 188",
+      card: { w: 284, h: 160, off: 10, r: 8, bandH: 40, bfs: 26 },
+      fut: { A: [170, 100], B: [170, 346] },
+      mean: [170, 223], meanS: 0.4,
+      curve: { A: "M 716 198 C 540 224 480 100 322 100", B: "M 818 292 C 640 274 480 346 322 346" },
+      one: { A: "M 716 198 L 300 223", B: "M 818 292 L 300 223" },
+      jump: { A: "M 716 198 Q 540 98 322 104", B: "M 818 292 Q 580 372 322 346" },
+      approx: { A: "M 716 198 Q 540 126 326 126", B: "M 818 292 Q 580 350 326 326" },
+      obsFeat: [372, 223], ask: [520, 223],
+      blue: "M 322 84 Q 520 -24 705 188",
       axis: null,
-      demoChip: { x: 14, y: 19, a: "start", fs: 15 },
-      c2n: { x: 560, y: 30, a: "middle" },
-      n2c: { x: 560, y: 178, a: "middle" },
+      demoChip: { x: 24, y: 23, a: "start", fs: 22 },
+      c2n: { x: 530, y: 30, a: "middle" },
+      n2c: { x: 556, y: 204, a: "middle" },
       feat: { x: 560, y: 212, fs: 17 },
-      sLbl: { A: { x: 740, y: 178, a: "start" }, B: { x: 842, y: 324, a: "start" } },
-      badge: { A: [354, 19], B: [354, 295] }, br: 15,
-      verdict: { A: { x: 22, y: 236, a: "start" }, B: { x: 22, y: 278, a: "start" } },
-      vfs: 19
+      sLbl: { A: { x: 742, y: 174, a: "start" }, B: { x: 950, y: 362, a: "end" } },
+      badge: { A: [312, 22], B: [312, 268] }, br: 15,
+      verdict: { A: { x: 28, y: 218, a: "start" }, B: { x: 28, y: 464, a: "start" } },
+      vfs: 25
     },
     narrow: {
       vb: [400, 600], fs: 17, sfs: 16,
@@ -629,23 +626,27 @@
       label(lBack, ax.lx1, ax.y + 6, T.axisFuture, { cls: "a-tm", fs: ax.fs });
     }
 
-    // soft cloud of random noise
-    var cl = G.cloud, gid = w.uid("cloud");
-    var grad = mk("radialGradient", { id: gid }, w.defs);
-    mk("stop", { offset: "0%", "stop-color": "#eceef4", "stop-opacity": 1 }, grad);
-    mk("stop", { offset: "70%", "stop-color": "#f3f4f8", "stop-opacity": 0.8 }, grad);
-    mk("stop", { offset: "100%", "stop-color": "#ffffff", "stop-opacity": 0 }, grad);
-    mk("ellipse", { cx: cl.cx, cy: cl.cy, rx: cl.rx * 1.12, ry: cl.ry * 1.12, fill: "url(#" + gid + ")" }, lBack);
-    var rnd = seeded(cl.seed), tints = ["#8d93a8", "#9aa1b6", "#b7a0a6", "#9fb3c9", "#a7bca4", "#7f8599"];
-    var dots = mk("g", {}, lBack), made = 0, guard = 0;
-    while (made < cl.n && guard++ < cl.n * 6) {
-      var u1 = rnd() || 1e-6, u2 = rnd(), rad = Math.sqrt(-2 * Math.log(u1));
-      var gx = rad * Math.cos(2 * Math.PI * u2) * 0.46, gy = rad * Math.sin(2 * Math.PI * u2) * 0.46;
-      if (gx * gx + gy * gy > 1) continue;
-      mk("circle", { cx: r1(cl.cx + gx * cl.rx), cy: r1(cl.cy + gy * cl.ry), r: r1(1.3 + rnd() * 2), fill: tints[Math.floor(rnd() * tints.length)], opacity: r1(0.3 + rnd() * 0.45) }, dots);
-      made++;
+    // noise prior: the box diagrams' oval (alignment diagram), or the original soft cloud
+    var cl = G.cloud, boxStyle = !!(w.def && w.def.key === "flowalign");
+    if (boxStyle) {
+      S.cloudLabel = noisePrior(lBack, cl.cx, cl.cy + 6, G.vb[0] >= 500 ? 1.7 : 1.1).nameLabel;
+    } else {
+      var gid = w.uid("cloud"), grad = mk("radialGradient", { id: gid }, w.defs);
+      mk("stop", { offset: "0%", "stop-color": "#eceef4", "stop-opacity": 1 }, grad);
+      mk("stop", { offset: "70%", "stop-color": "#f3f4f8", "stop-opacity": 0.8 }, grad);
+      mk("stop", { offset: "100%", "stop-color": "#ffffff", "stop-opacity": 0 }, grad);
+      mk("ellipse", { cx: cl.cx, cy: cl.cy, rx: cl.rx * 1.12, ry: cl.ry * 1.12, fill: "url(#" + gid + ")" }, lBack);
+      var rnd = seeded(cl.seed), tints = ["#8d93a8", "#9aa1b6", "#b7a0a6", "#9fb3c9", "#a7bca4", "#7f8599"];
+      var dots = mk("g", {}, lBack), made = 0, guard = 0;
+      while (made < cl.n && guard++ < cl.n * 6) {
+        var u1 = rnd() || 1e-6, u2 = rnd(), rad = Math.sqrt(-2 * Math.log(u1));
+        var gx = rad * Math.cos(2 * Math.PI * u2) * 0.46, gy = rad * Math.sin(2 * Math.PI * u2) * 0.46;
+        if (gx * gx + gy * gy > 1) continue;
+        mk("circle", { cx: r1(cl.cx + gx * cl.rx), cy: r1(cl.cy + gy * cl.ry), r: r1(1.3 + rnd() * 2), fill: tints[Math.floor(rnd() * tints.length)], opacity: r1(0.3 + rnd() * 0.45) }, dots);
+        made++;
+      }
+      S.cloudLabel = label(lBack, G.cloudLabel.x, G.cloudLabel.y, T.noise, { cls: "a-t2", a: G.cloudLabel.a, fs: G.fs });
     }
-    S.cloudLabel = label(lBack, G.cloudLabel.x, G.cloudLabel.y, T.noise, { cls: "a-t2", a: G.cloudLabel.a, fs: G.fs });
 
     // flow paths (many small steps) with 8 hop marks
     S.curve = {}; S.ticks = {}; S.trail = {}; S.one = {}; S.jump = {}; S.approx = {};
@@ -662,7 +663,7 @@
       S.trail[k] = new Track(lTrails, G.curve[k], { stroke: C.n2c, "stroke-width": 3.5, opacity: 0.9 }).addHead(lTrails, C.n2c);
       S.one[k] = new Track(lTrails, G.one[k], { stroke: C.n2c, "stroke-width": 3.5, opacity: 0.9 }).addHead(lTrails, C.n2c);
       S.jump[k] = w.def && w.def.key === "flowalign"
-        ? diagramArrow(lTrails, G.jump[k], C.n2c, 3, 1.25)
+        ? diagramArrow(lTrails, G.jump[k], C.n2c, 5, 1.75)
         : new Track(lTrails, G.jump[k], { stroke: C.n2c, "stroke-width": 3.5, opacity: 0.9 }).addHead(lTrails, C.n2c);
       S.approx[k] = new Track(lTrails, G.approx[k], { stroke: C.n2c, "stroke-width": 3.5, opacity: 0.9 }).addHead(lTrails, C.n2c);
     });
@@ -680,11 +681,11 @@
       bluePath = coords.join(" ");
     }
     S.blue = w.def && w.def.key === "flowalign"
-      ? diagramArrow(lTrails, bluePath, C.c2n, 3, 1.25)
+      ? diagramArrow(lTrails, bluePath, C.c2n, 5, 1.75)
       : new Track(lTrails, G.blue, { stroke: C.c2n, "stroke-width": 3.5 }).addHead(lTrails, C.c2n);
     S.okTrail = new Track(lTrails, G.jump.A, { stroke: C.ok, "stroke-width": 3.5 }).addHead(lTrails, C.ok);
     S.badTrail = w.def && w.def.key === "flowalign"
-      ? diagramArrow(lTrails, G.jump.B, C.bad, 3, 1.25)
+      ? diagramArrow(lTrails, G.jump.B, C.bad, 5, 1.75)
       : new Track(lTrails, G.jump.B, { stroke: C.bad, "stroke-width": 3.5 }).addHead(lTrails, C.bad);
 
     // possible futures from the tongs round-trip clip (A: the demonstration, closing at the tongs' hinge;
@@ -945,82 +946,89 @@
     return track;
   }
 
+  // Requirement 1, on the same geometry as the other box diagrams (futures on the left, policy on the right):
+  // one observation can lead to two futures; observation features alone leave the policy undecided; adding the
+  // features of one future selects that future's actions (A in blue, B in amber).
   function buildSpecificity(w) {
-    var root = w.scene, S = {};
-    S.phase = label(root, 280, 27, "", { a: "middle", fs: 22, fill: C.brand, weight: 700 });
-    S.input = requirementBox(root, 18, 50, 248, "", "", C.c2n);
-    S.policy = requirementBox(root, 334, 50, 188, "Action policy", "", C.act);
-    // Align the policy with future B, and leave a consistent gap between arrow tips and borders.
-    var pathA = "M 428 134 L 428 138 Q 428 144 422 144 L 138 144 Q 132 144 132 150 L 132 202";
-    var pathB = "M 428 134 L 428 202";
-    S.inputArrow = diagramArrow(root, "M 274 88 L 326 88", C.text2);
-    S.branchA = diagramArrow(root, pathA, C.link);
-    S.branchB = diagramArrow(root, pathB, C.link);
-    S.selected = diagramArrow(root, pathA, C.brand);
-    S.selectedB = diagramArrow(root, pathB, C.brand);
-    S.question = label(root, 280, 166, "Which future should\nthe policy follow?", { a: "middle", fs: 20, weight: 700 });
-    S.futureA = requirementFuture(w, 24, 210, "fut2", "Future A", "Grasp at the hinge");
-    S.futureB = requirementFuture(w, 320, 210, "alt1", "Future B", "Squeeze the arms");
-    S.conclusion = label(root, 280, 399, "", { a: "middle", fs: 19, fill: C.text2 });
+    var S = {}, GREY = "#c9cdd6";
+    S.phase = label(w.scene, 280, 27, "", { a: "middle", fs: 20, fill: C.brand, weight: 700 });   // 20, not 22: the third heading is long
+    var root = w.scene;
+    S.futureA = miniFuture(w, root, 24, 44, "fut2", "Future A");
+    S.futureB = miniFuture(w, root, 24, 186, "alt1", "Future B");
+    S.input = requirementBox(root, 300, 50, 244, "Observation + history", "features", C.text2);
+    S.policy = requirementBox(root, 300, 176, 244, "Action policy", "", C.act);
+    S.leadA = diagramArrow(root, "M 292 80 L 228 80", C.text2);
+    S.leadB = diagramArrow(root, "M 292 100 L 268 100 Q 262 100 262 106 L 262 222 Q 262 228 256 228 L 228 228", C.text2);
+    S.leadLbl = label(root, 258, 70, "leads to", { a: "middle", fs: 15, fill: C.text2 });
+    S.inputArrow = diagramArrow(root, "M 422 134 L 422 168", C.text2);
+    S.out = diagramArrow(root, "M 422 260 L 422 282", C.text2);
+    S.tokNone = tokenRow(root, 422, 302, GREY);
+    S.tokA = tokenRow(root, 422, 302, C.c2n);
+    S.tokB = tokenRow(root, 422, 302, C.n2c);
+    S.outLbl = label(root, 422, 337, "", { a: "middle", fs: 19, weight: 700 });
+    S.featA = diagramArrow(root, "M 222 120 L 268 120 Q 274 120 274 126 L 274 194 Q 274 200 280 200 L 292 200", C.c2n, 3);
+    S.featB = diagramArrow(root, "M 222 228 L 292 228", C.n2c, 3);
+    S.lblA = label(root, 266, 160, "features", { a: "end", fs: 15, fill: C.c2n, weight: 700 });
+    S.lblB = label(root, 257, 218, "features", { a: "middle", fs: 15, fill: C.n2cInk, weight: 700 });
     return S;
   }
 
   function resetSpecificity(S) {
-    setLines(S.phase, "1. Observation and history do not identify a future");
-    setLines(S.input.title, "Current observation\nand history features");
-    setLines(S.input.detail, "");
-    setLines(S.policy.detail, "Cannot distinguish");
-    setLines(S.conclusion, "Same input, but different actions are needed.");
-    S.input.rect.setAttribute("stroke", C.c2n);
-    S.policy.rect.setAttribute("stroke", C.act);
-    S.futureA.border.setAttribute("stroke", C.border);
-    S.futureB.border.setAttribute("stroke", C.border);
-    [S.inputArrow, S.branchA, S.branchB, S.selected, S.selectedB].forEach(function (t) { t.draw(0); op(t.e, 1); });
-    op(S.conclusion, 0);
-    op(S.question, 0);
-    op(S.futureA, 0.25); op(S.futureB, 0.25);
+    setLines(S.phase, "1. One observation can lead to multiple futures");
+    setLines(S.policy.detail, "");
+    setLines(S.outLbl, "Actions for A or B?");
+    S.futureA.border.setAttribute("stroke", C.c2n);
+    S.futureB.border.setAttribute("stroke", C.n2c);
+    [S.leadA, S.leadB, S.inputArrow, S.out, S.featA, S.featB].forEach(function (t) { t.draw(0); op(t.e, 1); });
+    op([S.futureA, S.futureB], 0.25); op(S.policy, 0.3);
+    op([S.leadLbl, S.tokNone, S.tokA, S.tokB, S.outLbl, S.lblA, S.lblB], 0);
   }
 
   function explainSpecificity(S, tl) {
-    tl.draw(S.inputArrow, 250, 650);
-    tl.draw(S.branchA, 1000, 900); tl.draw(S.branchB, 1000, 900);
-    tl.fade(S.question, 0, 1, 1300, 450);
-    tl.fade(S.futureA, 0.25, 1, 1500, 450); tl.fade(S.futureB, 0.25, 1, 1500, 450);
-    tl.fade(S.conclusion, 0, 1, 1900, 450);
-    tl.set(1900, function () {
-      S.futureA.border.setAttribute("stroke", C.n2c);
-      S.futureB.border.setAttribute("stroke", C.n2c);
-      S.policy.rect.setAttribute("stroke", C.n2c);
+    // 1 · the same observation can continue as A or as B
+    tl.draw(S.leadA, 300, 700); tl.draw(S.leadB, 300, 900);
+    tl.fade(S.leadLbl, 0, 1, 400, 400);
+    tl.fade([S.futureA, S.futureB], 0.25, 1, 1000, 450);
+
+    // 2 · observation features are the same for both: the policy cannot choose
+    tl.set(4500, function () {
+      setLines(S.phase, "2. Observation features alone cannot tell them apart");
+      setLines(S.policy.detail, "Which future?");
     });
-    // Hold current-observation and history features fixed with both futures unresolved.
-    // Then vary only the future features: A leads to A, B to B.
-    tl.fade(S.question, 1, 0, 5500, 300);
-    tl.set(5500, function () {
-      setLines(S.phase, "2. Add features that identify a future");
-      setLines(S.input.title, "Features for future A");
-      setLines(S.input.detail, "+ observation and history");
-      S.input.rect.setAttribute("stroke", C.brand);
-      S.policy.rect.setAttribute("stroke", C.brand);
-      S.futureA.border.setAttribute("stroke", C.border);
-      S.futureB.border.setAttribute("stroke", C.border);
-      setLines(S.policy.detail, "Actions for A");
-      setLines(S.conclusion, "Features for A distinguish it from B.");
+    tl.fade(S.policy, 0.3, 1, 4500, 400);
+    tl.draw(S.inputArrow, 4800, 500);
+    tl.draw(S.out, 5500, 350);
+    tl.fade([S.tokNone, S.outLbl], 0, 1, 5800, 450);
+
+    // 3 · add the features of future A: the policy follows A
+    tl.fade([S.tokNone, S.outLbl, S.leadLbl], 1, 0, 9300, 250);
+    tl.fade([S.leadA.e, S.leadA.head, S.leadB.e, S.leadB.head], 1, 0, 9300, 250);
+    tl.set(9600, function () {
+      setLines(S.phase, "3. Conditioning on a specific future resolves ambiguity");
+      setLines(S.policy.detail, "Follows future A");
+      setLines(S.outLbl, "Actions for A");
     });
-    tl.draw(S.selected, 5800, 1100);
-    tl.set(6900, function () { S.futureA.border.setAttribute("stroke", C.brand); });
-    tl.set(9000, function () {
-      setLines(S.input.title, "Features for future B");
-      setLines(S.policy.detail, "Actions for B");
-      setLines(S.conclusion, "Features for B distinguish it from A.");
-      S.futureA.border.setAttribute("stroke", C.border);
+    tl.fade(S.futureB, 1, 0.25, 9600, 400);
+    tl.draw(S.featA, 9800, 900);
+    tl.fade(S.lblA, 0, 1, 10000, 400);
+    tl.fade([S.tokA, S.outLbl], 0, 1, 10800, 450);
+
+    // ... or of future B: it follows B
+    tl.fade([S.featA.e, S.featA.head, S.lblA, S.tokA, S.outLbl], 1, 0, 13800, 250);
+    tl.set(14050, function () {
+      setLines(S.policy.detail, "Follows future B");
+      setLines(S.outLbl, "Actions for B");
     });
-    tl.fade([S.selected.e, S.selected.head], 1, 0, 9000, 300);
-    tl.draw(S.selectedB, 9300, 1100);
-    tl.set(10400, function () { S.futureB.border.setAttribute("stroke", C.brand); });
-    tl.set(11600, function () {});
+    tl.fade(S.futureA, 1, 0.25, 14050, 400);
+    tl.fade(S.futureB, 0.25, 1, 14050, 400);
+    tl.draw(S.featB, 14300, 700);
+    tl.fade(S.lblB, 0, 1, 14400, 400);
+    tl.fade([S.tokB, S.outLbl], 0, 1, 15100, 450);
+    tl.set(18500, function () {});
   }
 
-  function flowLayout(width) { return width >= 460 ? "wide" : "narrow"; }
+  // Like the other box diagrams, the alignment diagram keeps one layout and scales down on phones.
+  function flowLayout() { return "wide"; }
   var SLOW = 1.3;
 
   // Requirement 2 in one run. First the problem: a random sample from the prior leads to a future other than the
@@ -1029,7 +1037,7 @@
   function flowAlignAll(S, tl) {
     var G = S.G, a = slowed(tl, 0, SLOW);
     tl.set(0, function () {
-      op([S.curve.A.e, S.curve.B.e, S.cloudLabel], 0);
+      op([S.curve.A.e, S.curve.B.e], 0);
       op(S.futA, 1); op(S.futB, 0.32); op(S.sample.A, 0.3);
       S.pBad.to(G.s.B[0], G.s.B[1]);
       var q = S.blue.pt(0); S.pBlue.to(q[0], q[1]);
@@ -1066,9 +1074,334 @@
     b.fade(S.verdictA, 0, 1, 3050, 450);
   }
 
-  var FLOW_SPEC = { key: "flowspec", layoutFor: function () { return "wide"; }, layouts: REQUIREMENT_LAYOUTS, build: buildSpecificity, reset: resetSpecificity, steps: [explainSpecificity] };
+  var FLOW_SPEC = { key: "flowspec", layoutFor: function () { return "wide"; }, layouts: { wide: { vb: [560, 352] } }, build: buildSpecificity, reset: resetSpecificity, steps: [explainSpecificity] };
 
-  var FLOW_ALIGN = { key: "flowalign", layoutFor: flowLayout, layouts: FLOW_LAYOUTS, build: buildFlow, reset: resetFlow, steps: [flowAlignAll] };
+  /* ---- Requirement 2 (future-action alignment) and "Meeting Requirement 1" (the flow map): two more box diagrams
+     in the style of the specificity one. Words: phase lines, box and card titles below; screen-reader text in
+     _includes/anim-requirement-alignment.html and _includes/anim-flow-map.html. ---- */
+
+  function miniFuture(w, parent, x, y, key, title) {
+    var g = mk("g", {}, parent), W = 190, H = 95;
+    mk("image", { href: w.url(key), x: x, y: y, width: W, height: H, preserveAspectRatio: "xMidYMid slice" }, g);
+    var border = mk("rect", { x: x, y: y, width: W, height: H, rx: 2, fill: "none", stroke: C.border, "stroke-width": 3 }, g);
+    label(g, x + W / 2, y + H + 23, title, { a: "middle", fs: 19, weight: 700 });
+    return { e: g, border: border };
+  }
+
+  // Five action tokens centred on cx.
+  function tokenRow(parent, cx, y, color) {
+    var g = mk("g", {}, parent), sz = 22, gap = 6, x0 = cx - (5 * sz + 4 * gap) / 2;
+    for (var i = 0; i < 5; i++) mk("rect", { x: x0 + i * (sz + gap), y: y - sz / 2, width: sz, height: sz, rx: 4, fill: color }, g);
+    return g;
+  }
+
+  // Requirement 2: a demonstration pairs a future with its actions. Features of that future make the policy's
+  // prediction agree with the demonstrated actions; features of any other future make them conflict.
+  function buildAlignReq(w) {
+    var root = w.scene, S = {}, ACT = "#3d4459";
+    S.phase = label(root, 280, 27, "", { a: "middle", fs: 22, fill: C.brand, weight: 700 });
+    S.other = miniFuture(w, root, 24, 46, "alt1", "A different future");
+    S.demo = miniFuture(w, root, 24, 236, "fut2", "Demonstrated future");
+    S.policy = requirementBox(root, 334, 62, 188, "Action policy", "Predicts actions", C.act);
+    S.pair = diagramArrow(root, "M 222 300 L 350 300", C.text2);
+    S.pairLbl = label(root, 286, 290, "paired with", { a: "middle", fs: 17, fill: C.text2 });
+    S.target = tokenRow(root, 428, 300, ACT);
+    S.targetLbl = label(root, 428, 335, "Demonstrated actions", { a: "middle", fs: 19, weight: 700 });
+    S.featOk = diagramArrow(root, "M 222 258 L 272 258 Q 278 258 278 252 L 278 120 Q 278 114 284 114 L 326 114", C.ok, 3);
+    S.featBad = diagramArrow(root, "M 222 88 L 326 88", C.bad, 3);
+    S.lblOk = label(root, 288, 158, "features", { fs: 17, fill: C.okInk, weight: 700 });
+    S.lblBad = label(root, 274, 78, "features", { a: "middle", fs: 17, fill: C.bad, weight: 700 });
+    S.out = diagramArrow(root, "M 428 142 L 428 176", C.text2);
+    S.predOk = tokenRow(root, 428, 196, ACT);
+    S.predBad = tokenRow(root, 428, 196, C.bad);
+    S.predLbl = label(root, 428, 231, "Predicted actions", { a: "middle", fs: 19, weight: 700 });
+    S.eq = label(root, 428, 271, "=", { a: "middle", fs: 34, fill: C.okInk, weight: 700 });
+    S.neq = label(root, 428, 271, "≠", { a: "middle", fs: 34, fill: C.bad, weight: 700 });
+    return S;
+  }
+
+  function resetAlignReq(S) {
+    setLines(S.phase, "1. A demonstration pairs a future with its actions");
+    S.demo.border.setAttribute("stroke", C.brand);
+    S.other.border.setAttribute("stroke", C.border);
+    [S.pair, S.featOk, S.featBad, S.out].forEach(function (t) { t.draw(0); op(t.e, 1); });
+    op(S.other, 0.25); op(S.demo, 1);
+    op([S.pairLbl, S.target, S.targetLbl, S.lblOk, S.lblBad, S.predOk, S.predBad, S.predLbl, S.eq, S.neq], 0);
+  }
+
+  function explainAlignReq(S, tl) {
+    tl.draw(S.pair, 400, 700);
+    tl.fade(S.pairLbl, 0, 1, 500, 400);
+    tl.fade([S.target, S.targetLbl], 0, 1, 1000, 450);
+
+    // Condition on the demonstrated future: the prediction can equal the target.
+    tl.set(4500, function () {
+      setLines(S.phase, "2. Features of that future fit the actions");
+      S.demo.border.setAttribute("stroke", C.ok);
+    });
+    tl.draw(S.featOk, 4700, 1000);
+    tl.fade(S.lblOk, 0, 1, 5000, 400);
+    tl.draw(S.out, 5700, 400);
+    tl.fade([S.predOk, S.predLbl], 0, 1, 6000, 450);
+    tl.fade(S.eq, 0, 1, 6600, 400);
+
+    // Condition on another future: the same target now contradicts what the policy sees.
+    tl.fade([S.featOk.e, S.featOk.head, S.lblOk, S.predOk, S.eq], 1, 0, 10000, 300);
+    tl.set(10300, function () {
+      setLines(S.phase, "3. Features of a different future conflict");
+      S.demo.border.setAttribute("stroke", C.brand);
+      S.other.border.setAttribute("stroke", C.bad);
+    });
+    tl.fade(S.other, 0.25, 1, 10300, 400);
+    tl.draw(S.featBad, 10700, 900);
+    tl.fade(S.lblBad, 0, 1, 10900, 400);
+    tl.fade(S.predBad, 0, 1, 11700, 450);
+    tl.fade(S.neq, 0, 1, 12300, 400);
+    tl.set(15500, function () {});
+  }
+
+  // The noise prior, drawn the same way in every box diagram: a soft cloud of dots with its name underneath.
+  function noisePrior(root, cx, cy, k) {
+    cx = cx || 488; cy = cy || 162; k = k || 1;
+    var cloud = mk("g", {}, root), rnd = seeded(11), made = 0, guard = 0;
+    mk("ellipse", { cx: cx, cy: cy, rx: 62 * k, ry: 78 * k, fill: "#f1f2f7" }, cloud);
+    while (made < 70 && guard++ < 600) {
+      var u1 = rnd() || 1e-6, u2 = rnd(), rad = Math.sqrt(-2 * Math.log(u1)) * 0.42;
+      var gx = rad * Math.cos(2 * Math.PI * u2), gy = rad * Math.sin(2 * Math.PI * u2);
+      if (gx * gx + gy * gy > 0.92) continue;
+      mk("circle", { cx: r1(cx + gx * 62 * k), cy: r1(cy + gy * 78 * k), r: r1((1.4 + rnd() * 1.8) * k), fill: "#9aa1b6", opacity: r1(0.3 + rnd() * 0.4) }, cloud);
+      made++;
+    }
+    cloud.nameLabel = label(cloud, cx, cy + 104 * k, "Noise prior", { a: "middle", fs: 19 * k, weight: 700 });
+    return cloud;
+  }
+  function noiseSample(parent, x, y, color) {
+    return mk("circle", { cx: x, cy: y, r: 7, fill: "#fff", stroke: color || C.text, "stroke-width": 2.5 }, parent);
+  }
+
+  // Meeting Requirement 2, on the same geometry as the flow-map diagram: random noise sends the flow map to a
+  // different future (conflict); running the flow map in reverse on the demonstrated future recovers its noise;
+  // a forward pass from that noise gives the policy features that match the demonstrated actions.
+  function buildRecover(w) {
+    var root = w.scene, S = {};
+    S.phase = label(root, 280, 27, "", { a: "middle", fs: 22, fill: C.brand, weight: 700 });
+    S.demo = miniFuture(w, root, 24, 44, "fut2", "Demonstrated future");
+    S.other = miniFuture(w, root, 24, 186, "alt1", "A different future");
+    noisePrior(root);
+    S.map = requirementBox(root, 262, 124, 140, "Flow map", "", C.brand);
+    S.randIn = diagramArrow(root, "M 490 192 L 410 174", C.bad, 3);
+    S.randOut = diagramArrow(root, "M 254 176 L 228 214", C.bad, 3);
+    S.revIn = diagramArrow(root, "M 228 100 L 254 136", C.c2n, 3);
+    S.revOut = diagramArrow(root, "M 410 140 L 464 124", C.c2n, 3);
+    S.fwdIn = diagramArrow(root, "M 466 140 L 410 156", C.brand, 3);
+    S.feat = diagramArrow(root, "M 332 204 L 332 314", C.brand, 3);
+    S.featLbl = label(root, 342, 296, "features", { fs: 17, fill: C.brand, weight: 700 });
+    S.rand = mk("g", {}, root); noiseSample(S.rand, 500, 196, C.bad);
+    label(S.rand, 488, 291, "random noise", { a: "middle", fs: 17, fill: C.bad, weight: 700 });
+    S.rec = mk("g", {}, root); noiseSample(S.rec, 476, 130, C.c2n);
+    label(S.rec, 488, 72, "recovered noise", { a: "middle", fs: 17, fill: C.c2n, weight: 700 });
+    S.policy = requirementBox(root, 182, 322, 300, "Action policy", "Matches demonstrated actions", C.act);
+    S.conclusion = label(root, 280, 399, "", { a: "middle", fs: 19, fill: C.text2 });
+    return S;
+  }
+
+  function resetRecover(S) {
+    setLines(S.phase, "1. Random noise can represent a different future");
+    setLines(S.map.detail, "forward");
+    setLines(S.conclusion, "Its features conflict with the demonstrated actions.");
+    S.demo.border.setAttribute("stroke", C.brand);
+    S.other.border.setAttribute("stroke", C.border);
+    [S.randIn, S.randOut, S.revIn, S.revOut, S.fwdIn, S.feat].forEach(function (t) { t.draw(0); op(t.e, 1); });
+    op(S.demo, 1); op(S.other, 0.25);
+    op([S.rand, S.rec, S.featLbl, S.policy, S.conclusion], 0);
+  }
+
+  function explainRecover(S, tl) {
+    tl.fade(S.rand, 0, 1, 200, 300);
+    tl.draw(S.randIn, 600, 600);
+    tl.draw(S.randOut, 1300, 600);
+    tl.fade(S.other, 0.25, 1, 1700, 450);
+    tl.set(1900, function () { S.other.border.setAttribute("stroke", C.bad); });
+    tl.fade(S.conclusion, 0, 1, 2100, 450);
+
+    // Reverse: the demonstrated future goes through the flow map to its own noise.
+    tl.fade([S.randIn.e, S.randIn.head, S.randOut.e, S.randOut.head, S.rand, S.conclusion], 1, 0, 5200, 300);
+    tl.fade(S.other, 1, 0.25, 5200, 300);
+    tl.set(5500, function () {
+      setLines(S.phase, "2. Run the flow map in reverse to recover the noise");
+      setLines(S.map.detail, "reverse");
+      setLines(S.conclusion, "This noise corresponds to the demonstrated future.");
+      S.other.border.setAttribute("stroke", C.border);
+    });
+    tl.draw(S.revIn, 5700, 600);
+    tl.draw(S.revOut, 6400, 600);
+    tl.fade(S.rec, 0, 1, 6900, 400);
+    tl.fade(S.conclusion, 0, 1, 7200, 450);
+
+    // Forward from the recovered noise: features that match the demonstration.
+    tl.fade(S.conclusion, 1, 0, 9800, 200);
+    tl.fade([S.revIn.e, S.revIn.head, S.revOut.e, S.revOut.head], 1, 0.3, 10000, 400);
+    tl.set(10000, function () {
+      setLines(S.phase, "3. A forward pass from it gives aligned features");
+      setLines(S.map.detail, "forward");
+    });
+    tl.draw(S.fwdIn, 10300, 600);
+    tl.draw(S.feat, 11000, 800);
+    tl.fade(S.featLbl, 0, 1, 11300, 400);
+    tl.fade(S.policy, 0, 1, 11700, 450);
+    tl.set(11800, function () { S.demo.border.setAttribute("stroke", C.ok); });
+    tl.set(15000, function () {});
+  }
+
+  // Meeting Requirement 2 in the box-diagram style (same cards, noise prior, arrows and step line as the others),
+  // keeping the original picture: random noise -> a different future (mismatch); the demonstrated future -> its
+  // own noise (blue) -> back to the same future (amber, match). No pass counts on any arrow.
+  function cornerBadge(parent, x, y, color, glyph) {
+    var g = mk("g", { transform: "translate(" + x + " " + y + ")" }, parent);
+    mk("circle", { r: 11, fill: color, stroke: "#fff", "stroke-width": 2.5 }, g);
+    mk("path", { d: glyph, fill: "none", stroke: "#fff", "stroke-width": 2.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    return g;
+  }
+
+  function buildOwnNoise(w) {
+    var root = w.scene, S = {};
+    S.phase = label(root, 280, 27, "", { a: "middle", fs: 22, fill: C.brand, weight: 700 });
+    S.demo = miniFuture(w, root, 24, 44, "fut2", "Demonstrated future");
+    S.other = miniFuture(w, root, 24, 186, "alt1", "A different future");
+    noisePrior(root);
+    S.red = diagramArrow(root, "M 492 201 Q 370 262 228 238", C.bad, 3);
+    S.blue = diagramArrow(root, "M 222 86 Q 350 54 466 121", C.c2n, 3);
+    S.amber = diagramArrow(root, "M 466 137 Q 350 120 228 118", C.n2c, 3);
+    S.lblBlue = label(root, 336, 60, "future → noise", { a: "middle", fs: 16, fill: C.c2n, weight: 700 });
+    S.lblAmber = label(root, 344, 148, "noise → future", { a: "middle", fs: 16, fill: C.n2cInk, weight: 700 });
+    S.rand = mk("g", {}, root); noiseSample(S.rand, 500, 196, C.bad);
+    label(S.rand, 488, 291, "random noise", { a: "middle", fs: 17, fill: C.bad, weight: 700 });
+    S.own = mk("g", {}, root); noiseSample(S.own, 476, 130, C.c2n);
+    label(S.own, 488, 72, "its own noise", { a: "middle", fs: 17, fill: C.c2n, weight: 700 });
+    S.tick = cornerBadge(root, 214, 44, C.ok, "M -5 0.5 L -1.5 4 L 5.5 -4");
+    S.cross = cornerBadge(root, 214, 186, C.bad, "M -4 -4 L 4 4 M 4 -4 L -4 4");
+    return S;
+  }
+
+  function resetOwnNoise(S) {
+    setLines(S.phase, "1. Random noise can lead to a different future");
+    S.demo.border.setAttribute("stroke", C.brand);
+    S.other.border.setAttribute("stroke", C.border);
+    [S.red, S.blue, S.amber].forEach(function (t) { t.draw(0); op(t.e, 1); });
+    op(S.demo, 1); op(S.other, 0.25);
+    op([S.rand, S.own, S.lblBlue, S.lblAmber, S.tick, S.cross], 0);
+  }
+
+  function explainOwnNoise(S, tl) {
+    var redParts = [S.red.e, S.red.head, S.rand, S.cross];
+    tl.fade(S.rand, 0, 1, 200, 300);
+    tl.draw(S.red, 600, 1000);
+    tl.fade(S.other, 0.25, 1, 1400, 450);
+    tl.set(1600, function () { S.other.border.setAttribute("stroke", C.bad); });
+    tl.fade(S.cross, 0, 1, 1700, 350);
+
+    // the demonstrated future goes back to its own noise
+    tl.fade(redParts, 1, 0.3, 5000, 400);
+    tl.fade(S.other, 1, 0.35, 5000, 400);
+    tl.set(5300, function () { setLines(S.phase, "2. Recover the noise of the demonstrated future"); });
+    tl.draw(S.blue, 5500, 1100);
+    tl.fade(S.lblBlue, 0, 1, 5800, 400);
+    tl.fade(S.own, 0, 1, 6500, 400);
+
+    // forward from that noise: the same future again
+    tl.set(8600, function () {
+      setLines(S.phase, "3. This noise maps back to the same future");
+    });
+    tl.draw(S.amber, 8800, 1100);
+    tl.fade(S.lblAmber, 0, 1, 9100, 400);
+    tl.set(9900, function () { S.demo.border.setAttribute("stroke", C.ok); });
+    tl.fade(S.tick, 0, 1, 9900, 350);
+    // end on both outcomes side by side
+    tl.fade(redParts, 0.3, 1, 12000, 400);
+    tl.fade(S.other, 0.35, 1, 12000, 400);
+    tl.set(15000, function () {});
+  }
+
+  // Meeting Requirement 1: the flow ODE takes each noise sample to one future in many small steps; the flow map
+  // approximates that transport in one pass (its arrows land slightly off the ODE's end points); the policy reads
+  // the features of that pass, and no video is generated.
+  function buildFlowMapReq(w) {
+    var root = w.scene, S = {}, ODE = "#9aa3b5";
+    S.phase = label(root, 280, 27, "", { a: "middle", fs: 22, fill: C.brand, weight: 700 });
+    S.futA = miniFuture(w, root, 24, 44, "fut2", "Future A");
+    S.futB = miniFuture(w, root, 24, 186, "alt1", "Future B");
+
+    noisePrior(root);
+
+    // the ODE's paths, with small-step marks
+    S.odeA = diagramArrow(root, "M 468 124 C 420 34 300 28 222 76", ODE);
+    S.odeB = diagramArrow(root, "M 492 204 C 450 270 320 268 222 248", ODE);
+    S.steps = mk("g", {}, root);
+    [S.odeA, S.odeB].forEach(function (t) {
+      for (var k = 1; k < 8; k++) { var q = t.pt(k / 8); mk("circle", { cx: r1(q[0]), cy: r1(q[1]), r: 3.2, fill: ODE }, S.steps); }
+    });
+    S.odeLbl = label(root, 336, 98, "many small steps", { a: "middle", fs: 17, fill: C.text2 });
+
+    S.map = requirementBox(root, 262, 124, 140, "Flow map", "≈ one pass", C.brand);
+    S.inA = diagramArrow(root, "M 466 136 L 410 156", C.brand, 3);
+    S.outA = diagramArrow(root, "M 254 150 L 228 114", C.brand, 3);
+
+    S.samples = mk("g", {}, root);
+    noiseSample(S.samples, 476, 130);
+    S.sampleB = noiseSample(S.samples, 500, 196);
+
+    S.feat = diagramArrow(root, "M 332 208 L 332 346", C.brand, 3);
+    S.featLbl = label(root, 348, 304, "features", { fs: 17, fill: C.brand, weight: 700 });
+    S.policy = requirementBox(root, 238, 356, 188, "Action policy", "Predicts actions", C.act);
+    S.notGen = label(root, 348, 326, "no video generated", { fs: 16, fill: C.text2 });
+    return S;
+  }
+
+  function resetFlowMapReq(S) {
+    setLines(S.phase, "1. The flow ODE maps each noise to one future");
+    S.futA.border.setAttribute("stroke", C.border);
+    S.futB.border.setAttribute("stroke", C.border);
+    [S.odeA, S.odeB, S.inA, S.outA, S.feat].forEach(function (t) { t.draw(0); op(t.e, 1); });
+    op([S.futA, S.futB], 0.25); op(S.map, 0.3);
+    op([S.steps, S.odeLbl, S.samples, S.featLbl, S.policy, S.notGen], 0); op(S.sampleB, 1);
+  }
+
+  function explainFlowMapReq(S, tl) {
+    tl.fade(S.samples, 0, 1, 200, 300);
+    tl.draw(S.odeA, 500, 1700); tl.draw(S.odeB, 500, 1700);
+    tl.fade(S.steps, 0, 1, 700, 1300);
+    tl.fade(S.odeLbl, 0, 1, 900, 400);
+    tl.fade([S.futA, S.futB], 0.25, 1, 2100, 450);
+
+    // One pass of the flow map replaces the many steps, approximately.
+    tl.set(4800, function () { setLines(S.phase, "2. The flow map approximates this in one pass"); });
+    tl.fade([S.odeA.e, S.odeA.head, S.odeB.e, S.odeB.head, S.steps, S.odeLbl], 1, 0.35, 4800, 400);
+    tl.fade(S.map, 0.3, 1, 4800, 400);
+    // follow one sample: one arrow into the flow map, one out to that sample's future
+    tl.fade(S.futB, 1, 0.3, 4800, 400);
+    tl.fade(S.sampleB, 1, 0.35, 4800, 400);
+    tl.draw(S.inA, 5200, 600);
+    tl.draw(S.outA, 5900, 600);
+    tl.set(6500, function () { S.futA.border.setAttribute("stroke", C.brand); });
+
+    // The policy reads that pass's features; the futures themselves are never rendered.
+    tl.set(9300, function () {
+      setLines(S.phase, "3. The policy uses the features of that pass");
+      S.futA.border.setAttribute("stroke", C.border);
+    });
+    tl.fade(S.futA, 1, 0.35, 9300, 400);
+    tl.fade(S.notGen, 0, 1, 10300, 400);
+    tl.fade([S.outA.e, S.outA.head], 1, 0.3, 9300, 400);
+    tl.draw(S.feat, 9600, 800);
+    tl.fade(S.featLbl, 0, 1, 9900, 400);
+    tl.fade(S.policy, 0, 1, 10300, 450);
+    tl.set(13500, function () {});
+  }
+
+  var FLOW_REQ2 = { key: "req2", layoutFor: function () { return "wide"; }, layouts: { wide: { vb: [560, 386] } }, build: buildAlignReq, reset: resetAlignReq, steps: [explainAlignReq] };
+  var FLOW_MAP = { key: "flowmap", layoutFor: function () { return "wide"; }, layouts: { wide: { vb: [560, 446] } }, build: buildFlowMapReq, reset: resetFlowMapReq, steps: [explainFlowMapReq] };
+
+  var FLOW_ALIGN = { key: "flowalign", layoutFor: function () { return "wide"; }, layouts: { wide: { vb: [560, 344] } }, build: buildOwnNoise, reset: resetOwnNoise, steps: [explainOwnNoise] };
 
   /* ==================================================================== B. pipeline */
 
@@ -1161,11 +1494,15 @@
   // One arrowhead shape everywhere (tip at 0,0, pointing along +x).
   function headPath(s) { return "M " + r1(-9 * s) + " " + r1(-5 * s) + " L " + r1(s) + " 0 L " + r1(-9 * s) + " " + r1(5 * s) + " Z"; }
 
+  // An open chevron (tip at 0,0, pointing along +x): the line itself runs to the tip.
+  function openHead(s) { return "M " + r1(-7 * s) + " " + r1(-4.5 * s) + " L 0 0 L " + r1(-7 * s) + " " + r1(4.5 * s); }
+
   // A fixed, neutral straight arrow.
   function pArrow(parent, x1, y1, x2, y2, L) {
     var g = mk("g", {}, parent), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
     mk("path", { d: "M " + x1 + " " + y1 + " L " + x2 + " " + y2, fill: "none", stroke: NEUTRAL.line, "stroke-width": L.lineW, "stroke-linecap": "round" }, g);
-    mk("path", { d: headPath(L.arrow), fill: NEUTRAL.line, transform: "translate(" + r1(x2) + " " + r1(y2) + ") rotate(" + r1(ang) + ")" }, g);
+    mk("path", { d: openHead(L.arrow), fill: "none", stroke: NEUTRAL.line, "stroke-width": L.lineW, "stroke-linecap": "round", "stroke-linejoin": "round",
+      transform: "translate(" + r1(x2) + " " + r1(y2) + ") rotate(" + r1(ang) + ")" }, g);
     return g;
   }
 
@@ -1173,8 +1510,8 @@
   function pLane(parent, d, L) {
     var t = new Track(parent, d, { "stroke-width": L.laneW });
     t.e.style.stroke = "var(--p-line)";
-    var q = t.pt(1), hg = mk("g", {}, parent), hp = mk("path", { d: headPath(L.arrow * 1.05) }, hg);
-    hp.style.fill = "var(--p-line)";
+    var q = t.pt(1), hg = mk("g", {}, parent), hp = mk("path", { d: openHead(L.arrow * 1.1), fill: "none", "stroke-width": L.laneW, "stroke-linecap": "round", "stroke-linejoin": "round" }, hg);
+    hp.style.stroke = "var(--p-line)";
     var n = new N(hg, q[0], q[1]); n.r = t.angle(0.995); n.apply();
     t.head = n; op(n, 0);
     return t;
@@ -1292,7 +1629,7 @@
     // come from (the noise -> future one), as in the paper's training figure.
     var fy = vmBot - (vm.h >= 50 ? 8 : 6), rr = 8;
     var thru = "M " + up + " " + (stackTop - 3) + " L " + up + " " + (fy + rr) + " Q " + up + " " + fy + " " + (up - rr) + " " + fy +
-               " L " + (LX + rr) + " " + fy + " Q " + LX + " " + fy + " " + LX + " " + (fy + rr) + " L " + LX + " " + (aeTop - 3);
+               " L " + (LX + rr) + " " + fy + " Q " + LX + " " + fy + " " + LX + " " + (fy + rr) + " L " + LX + " " + (aeTop - 7);
     P.lnThru = pLane(lLanes, thru, L);
     P.tr = {
       thru: new Track(null, thru),
@@ -1539,14 +1876,15 @@
     if (flowEl && flowEl.querySelector("svg.anim-svg")) {
       api.flow = new Widget(flowEl, FLOW).api(function (x) { return parseInt(x, 10) - 1; });
     }
-    [["anim-spec", FLOW_SPEC, "spec"], ["anim-align", FLOW_ALIGN, "align"]].forEach(function (d) {
+    [["anim-spec", FLOW_SPEC, "spec"], ["anim-req2", FLOW_REQ2, "req2"], ["anim-flowmap", FLOW_MAP, "flowmap"],
+     ["anim-align", FLOW_ALIGN, "align"]].forEach(function (d) {
       d[1].startStep = flowStart(d[1]);
       var el = document.getElementById(d[0]);
       if (el && el.querySelector("svg.anim-svg")) api[d[2]] = new Widget(el, d[1]).api(function (x) { return parseInt(x, 10) - 1; });
     });
     // Test hook: ?seek=MS freezes the two requirement animations at that time.
     var sk = parseInt(QUERY.get("seek"), 10);
-    if (sk >= 0) ["spec", "align"].forEach(function (k) { if (api[k]) api[k].seek(sk); });
+    if (sk >= 0) ["spec", "req2", "flowmap", "align"].forEach(function (k) { if (api[k]) api[k].seek(sk); });
     var pipeEl = document.getElementById("anim-pipeline");
     if (pipeEl && pipeEl.querySelector("svg.anim-svg")) {
       api.pipeline = new Widget(pipeEl, PIPE).api(pipeIndex);

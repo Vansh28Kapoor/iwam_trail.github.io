@@ -29,40 +29,42 @@ roundtrip_videos:
     badge: "0.5×"
 ---
 
-<p class="lead">Generating a future gives the policy a concrete outcome to act toward. 𝒊WAM retains that guidance using the video model’s internal features instead of a generated video. For this shortcut to work, the features must identify a particular future and, during training, match the demonstrated actions.</p>
+<p class="lead">Generating a future gives the policy a concrete outcome to act toward. 𝒊WAM retains that guidance using the video model’s internal features instead of a generated video. Two design choices make this shortcut effective: the features identify a particular future and, during training, match the demonstrated actions.</p>
 
 <div class="req-row">
 <div class="req-text">
-<span class="req">Requirement 1</span>
+<span class="req">Design choice 1</span>
 <h3>Conditioning on a specific future</h3>
-<p>The same observations and task can lead to multiple futures, each requiring different actions. Features of the current observation and history alone do not distinguish which future the policy should follow. The policy therefore needs features that identify a specific future.</p>
+<p>The same observations and task can lead to multiple futures, each requiring different actions. Features of the current observation and history alone do not distinguish which future the policy should follow. Conditioning on features that identify a specific future resolves this ambiguity, which simplifies policy learning.</p>
 </div>
 {% include anim-specificity.html %}
 </div>
 
-<div class="req-row req-row-text">
+<div class="req-row">
 <div class="req-text">
-<span class="req">Requirement 2</span>
+<span class="req">Design choice 2</span>
 <h3>Future–action alignment</h3>
-<p>A demonstration pairs a future with the actions that produced it. Training the policy on features of a different future gives it a conflicting target. Its input features and target actions must refer to the same future.</p>
+<p>A training demonstration pairs a future with the actions that produced it. During training a policy must condition on features that encode this specific future, as conditioning on a different future would conflict with the demonstrated actions. </p>
 </div>
+{% include anim-requirement-alignment.html %}
 </div>
 
-### How 𝒊WAM meets the design requirements
+### How 𝒊WAM implements these design choices
 
-<div class="req-row req-row-text">
+<div class="req-row">
 <div class="req-text">
-<span class="req">Meeting Requirement 1</span>
+<span class="req">Implementing design choice 1</span>
 <h3>Features from a one-pass flow map</h3>
 <p>For fixed observations and a task, the flow ODE maps each noise sample to a particular future. 𝒊WAM learns a flow-map video model that approximates this transport in a single forward pass. The action policy conditions on intermediate features from that pass, without generating the corresponding video.</p>
 </div>
+{% include anim-flow-map.html %}
 </div>
 
 <div class="req-row">
 <div class="req-text">
-<span class="req">Meeting Requirement 2</span>
+<span class="req">Implementing design choice 2</span>
 <h3>Aligning features with demonstrated actions</h3>
-<p>During training, 𝒊WAM runs the learned flow map in reverse to recover the noise corresponding to the demonstrated future. A forward pass from this noise then supplies the action policy with features that match the demonstrated actions.</p>
+<p>During training, 𝒊WAM runs the learned flow map in reverse to recover the noise corresponding to the demonstrated future. A forward pass from this noise then provides the action policy with features aligned with the demonstrated actions.</p>
 </div>
 {% include anim-alignment.html %}
 </div>

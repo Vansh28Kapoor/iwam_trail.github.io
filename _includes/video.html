@@ -16,7 +16,7 @@ scroll=true — a wide multi-panel strip: on phones it scrolls sideways at a rea
 {%- endif %}
 <div class="video-frame"{% if include.ratio %} style="aspect-ratio: {{ include.ratio }}"{% endif %}>
 <video {% if include.autoplay == false %}controls {% else %}data-autoplay {% endif %}muted playsinline preload="none"{% if include.poster %} poster="{{ include.poster | relative_url }}"{% endif %}{% if include.label %} aria-label="{{ include.label | escape }}"{% endif %}>
-<source src="{{ include.src | relative_url }}" type="video/mp4">
+<source src="{{ include.src | relative_url }}?v={{ site.time | date: '%s' }}" type="video/mp4">
 </video>
 {%- if include.badge %}<span class="video-badge">{{ include.badge }}</span>{% endif %}
 </div>
