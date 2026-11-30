@@ -34,16 +34,9 @@ gap_chart:
 </div>
 <div class="takeaways">
 <article class="takeaway-card">
-<span class="takeaway-eyebrow">In distribution</span>
-<h3>FastWAM nearly matches IDM.</h3>
-<p>On scenes and tasks seen in training, IDM is only 0.9% better.</p>
-</article>
-<article class="takeaway-card">
-<span class="takeaway-eyebrow">Out of distribution</span>
-<h3>FastWAM falls behind.</h3>
-<p>Under unseen objects, positions, instructions, and tasks, the gap grows to 6.0% on average.</p>
+<span class="takeaway-eyebrow">Takeaway</span>
+<h3>FastWAM matches IDM in distribution but falls behind out of distribution.</h3>
+<p>The pretrained video model generalizes to unseen settings, but FastWAM’s observation-only conditioning fails to transfer this generalization to action prediction. Conditioning on a specific future, as IDM does, preserves it.</p>
 </article>
 </div>
 </div>
-
-IDM’s success shows that the video model generalizes to unseen settings. Observation-only features do not carry this generalization over to actions; conditioning the policy on a specific future does.
